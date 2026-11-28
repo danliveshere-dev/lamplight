@@ -87,7 +87,7 @@ export const simple = [
     defaultAttrs: { type: 'button' },
     props: [
       { name: 'kind', attr: 'data-kind', type: "'primary' | 'quiet' | 'ghost' | 'danger' | 'bezel'", doc: 'The action register. `primary` is the tallow fill, `quiet` the equal-weight alternative, `ghost` the way out, `danger` an outlined specific destruction, `bezel` the instrument-desk control.' },
-      { name: 'size', attr: 'data-size', type: "'small'", doc: 'A smaller button for dense rows. It keeps a 32px target, above the 24px minimum.' },
+      { name: 'size', attr: 'data-size', type: "'small'", doc: 'A smaller button for dense rows. It is 32px high, and keeps the 48px minimum on coarse pointers.' },
       { name: 'sheen', addClass: 'l-sheen', type: 'boolean', doc: 'Let the passing light catch the control face.' },
     ],
   },

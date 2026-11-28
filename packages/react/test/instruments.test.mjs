@@ -164,3 +164,11 @@ test('Gauge forms carry the normalised value and a trail instead of ticks', () =
   assert.doesNotMatch(plain, /data-form|l-trail/);
   assert.match(plain, /l-tick/);
 });
+
+test('Gauge forwards a caller data-form when no form is chosen', () => {
+  const kept = renderToStaticMarkup(h(Gauge, { 'data-form': 'legacy', value: 0.5, label: 'Kept' }));
+  assert.match(kept, /data-form="legacy"/);
+  assert.match(kept, /l-tick/);
+  const chosen = renderToStaticMarkup(h(Gauge, { 'data-form': 'legacy', form: 'round', value: 0.5, label: 'Chosen' }));
+  assert.match(chosen, /data-form="round"/);
+});

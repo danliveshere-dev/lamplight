@@ -166,7 +166,8 @@ function emitComponent(c) {
   const named = props.map((p) => p.name);
   const sig = [...named, 'className', ...(c.void ? [] : ['children']), '...rest'].join(', ');
   const classArgs = ["'" + c.cls + "'", ...props.filter((p) => p.addClass).map((p) => `${p.name} && '${p.addClass}'`), 'className'];
-  const attrs = props.filter((p) => p.attr).map((p) => `'${p.attr}': ${p.name}`);
+  // A prop sets its attribute only when given, so a caller's own data-* attribute survives.
+  const attrs = props.filter((p) => p.attr).map((p) => `...(${p.name} !== undefined && { '${p.attr}': ${p.name} })`);
   const defaults = Object.entries(c.defaultAttrs || {}).map(([k, v]) => `${k}: '${v}'`);
   const bag = [...defaults, '...rest', `className: cx(${classArgs.join(', ')})`, ...attrs].join(', ');
   return `export function ${c.name}({ ${sig} }) {\n`

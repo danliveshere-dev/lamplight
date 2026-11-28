@@ -465,7 +465,7 @@ export function Gauge({
     ...rest,
     className: cx('l-dial', className),
     style: shaped ? { ...style, '--dial-part': level } : style,
-    'data-form': shaped ? form : undefined,
+    ...(shaped && { 'data-form': form }),
     'data-reading': heat,
     'data-live': live ? '' : undefined,
     'data-value-invalid': validValue ? undefined : '',

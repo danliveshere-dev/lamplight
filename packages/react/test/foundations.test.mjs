@@ -93,3 +93,9 @@ test('Button size maps to the small data attribute', () => {
   const html = renderToStaticMarkup(h(Button, { size: 'small', kind: 'quiet' }, 'Edit row'));
   assert.match(html, /^<button type="button" class="l-btn" data-kind="quiet" data-size="small">Edit row<\/button>$/);
 });
+
+test('Button forwards a caller data-size when the size prop is omitted', () => {
+  assert.match(renderToStaticMarkup(h(Button, { 'data-size': 'dense' }, 'Go')), /data-size="dense"/);
+  assert.match(renderToStaticMarkup(h(Button, { 'data-kind': 'custom' }, 'Go')), /data-kind="custom"/);
+  assert.match(renderToStaticMarkup(h(Button, { 'data-size': 'dense', size: 'small' }, 'Go')), /data-size="small"/);
+});
