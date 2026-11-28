@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Field, FocalCatch, Input, Menu, Room, Status, Tabs } from '../dist/index.js';
+import { Button, Field, FocalCatch, Input, Menu, Room, Status, Tabs } from '../dist/index.js';
 
 const h = React.createElement;
 const tabs = [
@@ -87,4 +87,9 @@ test('React adapter exports structure without copying core assets or runtime', (
   assert.deepEqual(pkg.peerDependencies, { react: '>=18' });
   assert.equal(pkg.dependencies, undefined);
   assert.doesNotMatch(root, /import\s+['"][^'"]+\.css|initLivingLight|data-press-phase|DWELL_DELAY/);
+});
+
+test('Button size maps to the small data attribute', () => {
+  const html = renderToStaticMarkup(h(Button, { size: 'small', kind: 'quiet' }, 'Edit row'));
+  assert.match(html, /^<button type="button" class="l-btn" data-kind="quiet" data-size="small">Edit row<\/button>$/);
 });

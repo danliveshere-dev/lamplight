@@ -82,7 +82,8 @@ export const examples = {
 <Button kind="quiet">Tonight instead</Button>
 <Button kind="ghost">Not now</Button>
 <Button kind="danger">Delete draft</Button>
-<Button kind="bezel">PLACE THIS</Button>`,
+<Button kind="bezel">PLACE THIS</Button>
+<Button kind="quiet" size="small">Edit row</Button>`,
 
   Field: `<Field
   label="Capture"
@@ -202,7 +203,9 @@ export const examples = {
 
   Gauge: `<Gauge value={18} min={10} max={30} valueText="18 degrees" live label="Room temperature" />
 <Gauge value={24} min={10} max={30} valueText="24 degrees" reading="warming" live label="Room temperature" />
-<Gauge value={29} min={10} max={30} valueText="29 degrees" reading="attention" live label="Room temperature" />`,
+<Gauge value={29} min={10} max={30} valueText="29 degrees" reading="attention" live label="Room temperature" />
+<Gauge form="arc" value={8} max={12} valueText="8 of 12 tasks" label="Tasks complete" />
+<Gauge form="round" value={0.4} valueText="Four tenths of the season" label="Season so far" />`,
 
   Runway: `<Runway label="Winter" reading="turning" />
 <Runway label="Reading chair" reading="thinning" nearness="near" />

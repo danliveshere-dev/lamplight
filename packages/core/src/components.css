@@ -276,6 +276,7 @@ html.l-document :focus-visible {
   transform: translate(-50%, -50%) scale(1.6);
   transition: opacity var(--lamp-motion-press-release) var(--lamp-ease-out), transform var(--lamp-motion-press-release) var(--lamp-ease-out);
 }
+.l-btn[data-size="small"] { min-height: var(--lamp-space-8); padding: var(--lamp-space-1) var(--lamp-space-3); font-size: var(--lamp-text-sm); line-height: 1.2; }
 .l-btn:disabled { cursor: not-allowed; opacity: .55; }
 .l-btn:disabled::after { display: none; }
 
@@ -644,6 +645,103 @@ html.l-document kbd,
    brass. The difference is the whole point of a truthful instrument. */
 .l-dial[data-live] .l-hand { background: var(--lamp-gauge-needle-live); box-shadow: var(--lamp-wire-live-halo); }
 
+/* Dial forms read one value, --dial-part, from 0 (nothing yet) to 1 (all of it). The caller
+   owns what it means and writes the reading in words beside the dial.
+   arc    a half circle read left to right: a track with a start and an end, lit as far as
+          the hand has swung.
+   round  a full face read from midday back to midday, with a trail that strengthens toward
+          the hand. By Day it is a sundial: the filled part is a soft ink shadow and the hand a
+          slightly raised ink gnomon.
+   A form wears one colour, moving from info to success as it fills; data-reading does not
+   colour it. The hand and hub wear the form's colour. The Day look follows the nearest mode
+   through --l-dial-day, so a Night island inside a Day page keeps its glow. */
+[data-mode="night"] { --l-dial-day: 0; }
+[data-mode="day"] { --l-dial-day: 1; }
+.l-dial[data-form] {
+  --l-dial-p: clamp(0, var(--dial-part, 0), 1);
+  --l-dial-d: var(--l-dial-day, 0);
+  --gauge: color-mix(in oklch, var(--lamp-success) calc(var(--l-dial-p) * 100%), var(--lamp-info));
+  --l-dial-ink: var(--gauge);
+  --l-dial-raise: 0;
+  isolation: isolate;
+}
+.l-dial[data-form="round"] {
+  --l-dial-ink: color-mix(in srgb, var(--lamp-text) calc(var(--l-dial-d) * 100%), var(--gauge));
+  --l-dial-raise: var(--l-dial-d);
+}
+.l-dial[data-form]::before { content: none; }
+.l-dial[data-form] .l-trail {
+  position: absolute;
+  border-radius: var(--lamp-radius-full);
+  pointer-events: none;
+  filter:
+    drop-shadow(0 0 5px color-mix(in srgb, var(--l-dial-ink) calc(70% * (1 - var(--l-dial-d))), transparent))
+    drop-shadow(0 0 14px color-mix(in srgb, var(--l-dial-ink) calc(30% * (1 - var(--l-dial-d))), transparent))
+    blur(calc(.6px * var(--l-dial-raise)));
+}
+.l-dial[data-form] .l-hand {
+  width: calc(2px + 1px * var(--l-dial-raise));
+  left: calc(50% - 1px - .5px * var(--l-dial-raise));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--l-dial-ink) calc(100% - 22% * var(--l-dial-raise)), var(--lamp-paper-white)), var(--l-dial-ink));
+  box-shadow:
+    calc(-1px * var(--l-dial-raise)) 0 0 color-mix(in srgb, var(--lamp-paper-white) calc(85% * var(--l-dial-raise)), transparent),
+    1px 1px 1.5px color-mix(in srgb, var(--lamp-ink) calc(32% * var(--l-dial-raise)), transparent),
+    0 0 6px color-mix(in srgb, var(--l-dial-ink) calc(55% * (1 - var(--l-dial-d))), transparent);
+}
+.l-dial[data-form] .l-hub {
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--l-dial-ink) calc(100% - 30% * var(--l-dial-raise)), var(--lamp-paper-white)), var(--l-dial-ink) 70%);
+  box-shadow:
+    0 0 16px 4px color-mix(in srgb, var(--l-dial-ink) calc(42% * (1 - var(--l-dial-d))), transparent),
+    1px 1.5px 2px color-mix(in srgb, var(--lamp-ink) calc(34% * var(--l-dial-raise)), transparent);
+}
+
+.l-dial[data-form="arc"] {
+  aspect-ratio: 2 / 1.14;
+  border-radius: 50% 50% var(--lamp-radius-md) var(--lamp-radius-md) / 87.7% 87.7% var(--lamp-radius-md) var(--lamp-radius-md);
+  overflow: hidden;
+}
+/* A whole ring whose lower half the face cuts off: the track runs from nine o'clock over the
+   top to three o'clock. */
+.l-dial[data-form="arc"] .l-trail {
+  top: 9%;
+  left: 7%;
+  width: 86%;
+  aspect-ratio: 1;
+  background: conic-gradient(from -90deg,
+    color-mix(in srgb, var(--gauge) 38%, transparent) 0turn,
+    var(--gauge) calc(var(--l-dial-p) * .5turn),
+    var(--lamp-glass-hairline) 0 .5turn,
+    transparent 0);
+  -webkit-mask: radial-gradient(closest-side, transparent 80%, var(--lamp-candle) 81%);
+  mask: radial-gradient(closest-side, transparent 80%, var(--lamp-candle) 81%);
+}
+.l-dial[data-form="arc"] .l-hand { bottom: 12.5%; height: 64%; transform: rotate(calc(-90deg + var(--l-dial-p) * 180deg)); }
+.l-dial[data-form="arc"] .l-hub { top: auto; bottom: calc(12.5% - .35rem); }
+
+.l-dial[data-form="round"] .l-trail {
+  inset: calc(8% + 1% * var(--l-dial-d));
+  background: conic-gradient(from 0deg,
+    color-mix(in srgb, var(--l-dial-ink) calc(4% - 1% * var(--l-dial-d)), transparent) 0turn,
+    color-mix(in srgb, var(--l-dial-ink) calc(100% - 66% * var(--l-dial-d)), transparent) calc(var(--l-dial-p) * 1turn),
+    transparent 0);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(76% - 46% * var(--l-dial-d)), var(--lamp-candle) calc(77% - 46% * var(--l-dial-d)) calc(100% - 8% * var(--l-dial-d)), transparent 100%);
+  mask: radial-gradient(closest-side, transparent calc(76% - 46% * var(--l-dial-d)), var(--lamp-candle) calc(77% - 46% * var(--l-dial-d)) calc(100% - 8% * var(--l-dial-d)), transparent 100%);
+}
+.l-dial[data-form="round"] .l-hand { transform: rotate(calc(var(--l-dial-p) * 1turn)); }
+/* Midday: the one mark the eye starts from and comes back to. */
+.l-dial[data-form="round"]::after {
+  position: absolute;
+  top: 3%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 9%;
+  border-radius: var(--lamp-radius-full);
+  background: var(--lamp-dial-tick);
+  box-shadow: var(--lamp-dial-tick-halo);
+  content: "";
+}
+.l-dial[data-form][data-unavailable] .l-trail { background: var(--lamp-glass-hairline); filter: none; }
+
 .l-runway { display: grid; grid-template-columns: auto minmax(5rem, 1fr) auto; gap: var(--lamp-space-3); align-items: center; color: var(--lamp-text-secondary); font-size: var(--lamp-text-sm); }
 .l-runway .l-flame { width: .55rem; height: .55rem; border-radius: var(--lamp-radius-full); background: var(--runway-colour, var(--lamp-phosphor)); box-shadow: 0 0 9px var(--runway-colour, var(--lamp-phosphor)); }
 .l-runway .l-track { height: 2px; background: var(--lamp-glass-hairline); }
@@ -762,6 +860,179 @@ html.l-document kbd,
 .l-field[data-beam-focus="true"] .l-select,
 .l-field[data-beam-focus="true"] .l-textarea { box-shadow: var(--lamp-bezel-well), 0 0 18px color-mix(in srgb, var(--lamp-dusk) 16%, transparent); }
 
+/* App navigation: icon and label links. A bottom bar on phones, a vertical rail from the
+   tablet breakpoint (834px, projected as 52.125rem). It is fixed by default; inline placement
+   keeps the shape in normal flow. Pad the content with .l-app-main. The current item carries
+   aria-current="page" and gets a ringed, tinted icon and a heavier label. */
+.l-app-nav {
+  --l-app-nav-rail: 5.5rem;
+  position: fixed;
+  z-index: 10;
+  inset: auto 0 0;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: center;
+  margin: 0;
+  border-block-start: 1px solid var(--lamp-glass-hairline);
+  padding: var(--lamp-space-2) var(--lamp-space-1) calc(var(--lamp-space-2) + env(safe-area-inset-bottom, 0px));
+  background: var(--lamp-surface-panel);
+  list-style: none;
+}
+.l-app-nav[data-placement="inline"] { position: static; }
+.l-app-nav a {
+  display: flex;
+  min-height: var(--lamp-size-control-touch);
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  color: var(--lamp-text-muted);
+  font-size: var(--lamp-text-xs);
+  text-decoration: none;
+}
+.l-app-nav a:hover { color: var(--lamp-text); }
+.l-app-nav a:focus-visible { border-radius: var(--lamp-radius-md); outline: var(--lamp-focus-ring); outline-offset: var(--lamp-focus-offset); }
+.l-app-nav-icon {
+  display: grid;
+  width: 2.375rem;
+  height: 2.375rem;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--lamp-radius-full);
+}
+.l-app-nav-icon svg { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.l-app-nav [aria-current="page"] { color: var(--lamp-text); font-weight: var(--lamp-weight-semibold); }
+.l-app-nav [aria-current="page"] .l-app-nav-icon {
+  border-color: color-mix(in srgb, var(--lamp-accent) 60%, transparent);
+  background: color-mix(in srgb, var(--lamp-accent) 14%, transparent);
+  box-shadow: var(--lamp-chapter-dot-halo);
+  color: var(--lamp-accent);
+}
+.l-app-main { padding-block-end: calc(4.25rem + env(safe-area-inset-bottom, 0px)); }
+@media (width >= 52.125rem) {
+  .l-app-nav {
+    inset: 0 auto 0 0;
+    width: var(--l-app-nav-rail);
+    grid-auto-flow: row;
+    grid-auto-rows: min-content;
+    align-content: start;
+    gap: var(--lamp-space-3);
+    overflow-y: auto;
+    border-block-start: 0;
+    border-inline-end: 1px solid var(--lamp-glass-hairline);
+    padding: var(--lamp-space-8) var(--lamp-space-1) var(--lamp-space-5);
+  }
+  .l-app-nav[data-placement="inline"] { overflow: visible; }
+  .l-app-main { padding-block-end: 0; padding-inline-start: 5.5rem; }
+}
+
+/* A dialog sheet: from the bottom on phones, from the side on wider screens. Open it with
+   showModal(); the backdrop dims the page. data-side="start" mirrors the side sheet. */
+.l-sheet {
+  --l-sheet-from: translateY(100%);
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 85dvh;
+  overflow-y: auto;
+  margin: auto 0 0;
+  border: 1px solid var(--lamp-glass-hairline);
+  border-radius: var(--lamp-radius-xl) var(--lamp-radius-xl) 0 0;
+  padding: var(--lamp-space-5) var(--lamp-space-5) calc(var(--lamp-space-6) + env(safe-area-inset-bottom, 0px));
+  background: var(--lamp-surface-raised);
+  box-shadow: var(--lamp-focal-halo-hover);
+  color: var(--lamp-text);
+}
+.l-sheet::backdrop { background: color-mix(in srgb, var(--lamp-soot-0) 45%, transparent); }
+.l-sheet[open] { animation: l-sheet-in var(--lamp-motion-base) var(--lamp-ease-settle); }
+.l-sheet-head { display: flex; gap: var(--lamp-space-3); align-items: center; justify-content: space-between; margin-block-end: var(--lamp-space-4); }
+.l-sheet-head > :is(h1, h2, h3, h4) { margin: 0; font-size: var(--lamp-text-lg); }
+@media (width >= 52.125rem) {
+  .l-sheet {
+    --l-sheet-from: translateX(100%);
+    inset: 0 0 0 auto;
+    width: min(24rem, 100%);
+    height: 100dvh;
+    max-height: none;
+    margin: 0 0 0 auto;
+    border-radius: var(--lamp-radius-xl) 0 0 var(--lamp-radius-xl);
+  }
+  .l-sheet[data-side="start"] {
+    --l-sheet-from: translateX(-100%);
+    inset: 0 auto 0 0;
+    margin: 0 auto 0 0;
+    border-radius: 0 var(--lamp-radius-xl) var(--lamp-radius-xl) 0;
+  }
+}
+
+/* Page header: an etched eyebrow, a title and an italic serif date, in the content column. */
+.l-page-head {
+  display: grid;
+  grid-template: "eyebrow date" auto "title title" auto / minmax(0, 1fr) auto;
+  gap: var(--lamp-space-2) var(--lamp-space-4);
+  align-items: baseline;
+  margin: 0;
+  padding-block-end: var(--lamp-space-4);
+}
+.l-page-head-eyebrow { grid-area: eyebrow; }
+.l-page-head-title { grid-area: title; margin: 0; font-family: var(--lamp-font-serif); font-size: var(--lamp-text-2xl); font-weight: var(--lamp-weight-regular); line-height: 1.15; text-wrap: balance; }
+.l-page-head-date { grid-area: date; color: var(--lamp-text-secondary); font-family: var(--lamp-font-serif); font-size: var(--lamp-text-sm); font-style: italic; }
+
+/* Hairline rows for dense lists. Split rows put a trailing value at the end of the line. */
+.l-rows { display: grid; margin: 0; padding: 0; list-style: none; }
+.l-rows > * { margin: 0; border-block-start: 1px solid var(--lamp-row-rule); padding-block: var(--lamp-space-3); }
+.l-rows > :first-child { border-block-start: 0; padding-block-start: 0; }
+.l-rows > :last-child { padding-block-end: 0; }
+.l-rows[data-layout="split"] > * { display: flex; flex-wrap: wrap; gap: var(--lamp-space-1) var(--lamp-space-4); align-items: baseline; justify-content: space-between; }
+.l-row-meta { color: var(--lamp-text-muted); font-family: var(--lamp-font-mono); font-size: var(--lamp-text-xs); font-variant-numeric: tabular-nums; }
+
+/* A stat: a large figure, its label and a small meter. The meter is drawn, not announced:
+   write the value in the figure. Its fill is a border, so it survives print and forced colours. */
+.l-stat { display: grid; gap: var(--lamp-space-1); margin: 0; }
+.l-stat-value { margin: 0; color: var(--lamp-text); font-size: var(--lamp-text-3xl); font-variant-numeric: tabular-nums; font-weight: var(--lamp-weight-medium); line-height: 1.05; }
+.l-stat-unit { margin-inline-start: var(--lamp-space-2); color: var(--lamp-text-muted); font-size: var(--lamp-text-sm); font-weight: var(--lamp-weight-regular); }
+.l-stat-label { margin: 0; color: var(--lamp-text-secondary); font-size: var(--lamp-text-sm); }
+.l-stat-meter {
+  position: relative;
+  display: block;
+  block-size: 4px;
+  overflow: hidden;
+  margin-block-start: var(--lamp-space-2);
+  border-radius: var(--lamp-radius-sm);
+  background: var(--lamp-glass-hairline);
+}
+.l-stat-meter::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: calc(clamp(0, var(--stat-part, 0), 1) * 100%);
+  border-block-start: 4px solid var(--l-stat-ink, var(--lamp-accent));
+  content: "";
+}
+
+/* Evidence grades: three levels told apart by the border itself, solid and heavy, thin, then
+   dashed, so they survive greyscale and print. Name the grade in the label; use the key. */
+.l-grade {
+  display: inline-flex;
+  min-height: 1.75rem;
+  align-items: center;
+  border: 1px solid var(--lamp-text-secondary);
+  border-radius: var(--lamp-radius-xs);
+  padding: 0 var(--lamp-space-2);
+  color: var(--lamp-text);
+  font-family: var(--lamp-font-mono);
+  font-size: var(--lamp-text-xs);
+  letter-spacing: .04em;
+}
+.l-grade[data-grade="strong"] { border-width: 2px; border-color: var(--lamp-text); font-weight: var(--lamp-weight-semibold); }
+.l-grade[data-grade="moderate"] { border-style: solid; }
+.l-grade[data-grade="limited"] { border-style: dashed; color: var(--lamp-text-secondary); }
+.l-grade-key { display: grid; gap: var(--lamp-space-2); margin: 0; padding: 0; list-style: none; color: var(--lamp-text-secondary); font-size: var(--lamp-text-sm); }
+.l-grade-key > * { display: flex; flex-wrap: wrap; gap: var(--lamp-space-3); align-items: center; }
+
+@keyframes l-sheet-in { from { opacity: 0; transform: var(--l-sheet-from); } }
+
 @keyframes l-breathe { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
 @keyframes l-spend-trace { 0% { opacity: 0; transform: translateX(-100%); } 18% { opacity: .8; } 100% { opacity: 0; transform: translateX(100%); } }
 
@@ -818,6 +1089,8 @@ body[data-motion="reduced"] .l-wire::after,
 .l-room[data-motion="reduced"] .l-wire::after { display: none; }
 body[data-motion="reduced"] .l-orb,
 .l-room[data-motion="reduced"] .l-orb { animation: none; opacity: 1; }
+body[data-motion="reduced"] .l-sheet[open],
+.l-room[data-motion="reduced"] .l-sheet[open] { animation: none; }
 html.l-document[data-motion="reduced"] { scroll-behavior: auto; }
 
 @media (pointer: coarse) {
@@ -870,4 +1143,5 @@ html.l-document[data-motion="reduced"] { scroll-behavior: auto; }
   .l-dial .l-tick,
   .l-dial[data-reading] .l-hub { transition: none; }
   .l-orb { animation: none; opacity: 1; }
+  .l-sheet[open] { animation: none; }
 }

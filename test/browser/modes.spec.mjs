@@ -93,10 +93,16 @@ test('Ledger turns ambient light off, in either mode', async ({ page }) => {
   await expect(room).toHaveCSS('color-scheme', 'light');
 });
 
-test('Folio is ink on plain paper', async ({ page }) => {
+test('Folio is ink on plain paper, opaque on screen and clear in print', async ({ page }) => {
   await open(page, { surface: 'folio' });
   const room = page.locator('[data-testid="room"]');
+  // The screen sheet is opaque so sticky headers and bars never show the page through them.
+  expect(await prop(room, '--lamp-surface-page')).toBe('#fffdf8');
+  await expect(room).toHaveCSS('background-color', 'rgb(255, 253, 248)');
+  await page.emulateMedia({ media: 'print' });
   expect(await prop(room, '--lamp-surface-page')).toBe('transparent');
+  await expect(room).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await page.emulateMedia({ media: 'screen' });
   await expect(room).toHaveCSS('color', 'rgb(20, 17, 24)');
 });
 
@@ -247,7 +253,7 @@ test('nested Rooms honour their nearest explicit mode and Folio takes precedence
   await inner.evaluate(el => el.dataset.mode = 'night');
   await expect(inner).toHaveCSS('color-scheme', 'light');
   await expect(inherited).toHaveCSS('color-scheme', 'light');
-  expect(await prop(inherited, '--lamp-surface-page')).toBe('transparent');
+  expect(await prop(inherited, '--lamp-surface-page')).toBe('#fffdf8');
   await expect(inherited.locator('.l-panel')).toHaveCSS('border-top-width', '2px');
 });
 
@@ -331,4 +337,51 @@ test('Folio focal panel is a proof box on screen and a heavy rule in print', asy
   await expect(proof).toHaveCSS('border-top-width', '2px');
   await expect(proof).toHaveCSS('border-left-width', '0px');
   await expect(proof).toHaveCSS('box-shadow', 'none');
+});
+
+test('Folio keeps circles round, squares pills and flattens buttons', async ({ page }) => {
+  await open(page, { surface: 'folio' });
+  await page.getByTestId('room').evaluate(room => room.insertAdjacentHTML('beforeend',
+    '<div class="l-dial" id="dial"><span class="l-hand"></span><span class="l-hub" id="hub"></span></div>'
+    + '<span class="l-status" id="status">Ready</span><span class="l-chip" id="chip">Tag</span>'
+    + '<button class="l-btn" data-kind="bezel" id="bezel">Place</button><button class="l-btn" data-kind="primary" id="primary">Go</button>'));
+  for (const id of ['#dial', '#hub']) await expect(page.locator(id)).toHaveCSS('border-radius', '9999px');
+  expect(await page.locator('#status').evaluate(el => getComputedStyle(el, '::before').borderRadius)).toBe('9999px');
+  await expect(page.locator('#chip')).toHaveCSS('border-radius', '0px');
+  await expect(page.locator('#bezel')).toHaveCSS('background-image', 'none');
+  await expect(page.locator('#bezel')).toHaveCSS('box-shadow', 'none');
+  await expect(page.locator('#bezel')).toHaveCSS('border-top-color', 'rgb(20, 17, 24)');
+  await expect(page.locator('#primary')).toHaveCSS('background-color', 'rgb(20, 17, 24)');
+});
+
+test('stacked panels get a gap in normal flow but not inside a grid', async ({ page }) => {
+  await open(page);
+  await page.getByTestId('room').evaluate(room => room.insertAdjacentHTML('beforeend',
+    '<section id="stack"><div class="l-panel">One</div><div class="l-panel" id="second">Two</div></section>'));
+  await expect(page.locator('#second')).toHaveCSS('margin-top', '16px');
+  const tops = await page.locator('.qa-grid > .l-panel').evaluateAll(panels => panels.map(panel => panel.getBoundingClientRect().top));
+  expect(tops[0]).toBe(tops[1]);
+});
+
+test('dial forms follow the nearest mode and colour the hand with the form', async ({ page }) => {
+  await open(page, { mode: 'day' });
+  await page.getByTestId('room').evaluate(room => room.insertAdjacentHTML('beforeend',
+    '<div class="l-dial" data-form="round" id="day-dial" style="--dial-part:.4"><span class="l-trail"></span><span class="l-hand"></span><span class="l-hub"></span></div>'
+    + '<div data-mode="night"><div class="l-dial" data-form="round" id="night-dial" style="--dial-part:.4"><span class="l-trail"></span><span class="l-hand"></span><span class="l-hub"></span></div></div>'));
+  expect(await prop(page.locator('#day-dial'), '--l-dial-d')).toBe('1');
+  expect(await prop(page.locator('#night-dial'), '--l-dial-d')).toBe('0');
+  const hand = await page.locator('#night-dial .l-hand').evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(hand).not.toContain('rgb(201, 168, 106)');
+  expect(hand).toMatch(/linear-gradient/);
+  expect(await page.locator('#night-dial .l-trail').evaluate(el => getComputedStyle(el).filter)).toMatch(/drop-shadow/);
+});
+
+test('the select draws a padded arrow and keeps it when invalid', async ({ page }) => {
+  await open(page);
+  await page.getByTestId('room').evaluate(room => room.insertAdjacentHTML('beforeend',
+    '<select class="l-select" id="pick" aria-invalid="true"><option>One</option></select>'));
+  const select = page.locator('#pick');
+  await expect(select).toHaveCSS('appearance', 'none');
+  expect(await select.evaluate(el => getComputedStyle(el).backgroundImage)).toMatch(/linear-gradient/);
+  expect(parseFloat(await select.evaluate(el => getComputedStyle(el).paddingRight))).toBeGreaterThan(parseFloat(await select.evaluate(el => getComputedStyle(el).paddingLeft)) * 2);
 });

@@ -56,11 +56,23 @@ different reading purposes. `Actions`, `Button`, `Ask` and `Outcome` support a
 small decision without turning the page into a queue. Use one focal panel in
 a view. In a Ledger, use `.l-lead` for one lead per region.
 
+Consecutive panels and focal catches that are direct children of a Room, a panel, `main`,
+`article`, `section` or `aside` are spaced by `--l-stack-gap` (`--lamp-space-4` by default).
+Grid and flex rows built from other containers keep their own `gap`, so side-by-side panels stay
+aligned. Wrap any run of children in `.l-stack` to space them explicitly, or set
+`--l-stack-gap: 0` to remove the gap.
+
+`.l-btn[data-size="small"]` is a smaller button for dense rows; React uses `<Button
+size="small">`. It keeps a 32px target, above the 24px minimum. In Folio every button is flat
+ink: a ruled box with no bezel face or press light, and on screen the primary action is printed
+in reverse.
+
 ## Forms, navigation and data
 
 The class and React contracts include Field, Input, Select, Textarea, Toggle,
 Check, Segmented, Menu, Tabs, Crumbs, Disclosure, Table, KeyValue, Status and
-Chip. The React bindings provide the documented ARIA relationships and keyboard mechanics for interactive components. Plain HTML classes provide styling, not the JavaScript needed to implement an interactive menu or tabs. Use native elements where suitable or implement and test the necessary interaction. A caller owns truthful labels, useful error text and domain meaning.
+Chip. `.l-select` draws its own arrow in the mode's secondary ink, inset from the edge by the
+same padding as its text; with forced colours it returns to the system arrow. The React bindings provide the documented ARIA relationships and keyboard mechanics for interactive components. Plain HTML classes provide styling, not the JavaScript needed to implement an interactive menu or tabs. Use native elements where suitable or implement and test the necessary interaction. A caller owns truthful labels, useful error text and domain meaning.
 
 ## Appearance switcher
 
@@ -145,8 +157,8 @@ The same pattern runs in the [showcase component reference](../examples/showcase
 
 Use a **Chapter rail** beside a longer reading column, a **Chapter opener**
 for each part's title and argument, and a **Case overview** for direct chapter
-links near the introduction. The [chapter example](../examples/showcase/chapters.html)
-shows all three with fictional garden observations.
+links near the introduction. The [component reference](../examples/showcase/components.html#chapter-rail)
+shows all three with fictional garden observations, with the rail tracking the reader.
 
 ```html
 <div class="l-chapter-layout">
@@ -225,7 +237,7 @@ same column gap. This keeps subsection labels aligned with chapter names.
 Fluid opener typography, line height, rule width and reading measure are
 component tokens in `tokens/lamplight.tokens.json`.
 
-On screen, Folio keeps the rail and layout, with square ink knots and a filled knot for the current chapter. Print hides the rail and places chapter openers on new pages. Ledger
+On screen, Folio keeps the rail and layout, with round ink knots and a filled knot for the current chapter. Print hides the rail and places chapter openers on new pages. Ledger
 removes the active dot's halo. Links retain a visible focus ring. The module
 uses immediate horizontal reveals and follows the host's reduced-motion
 scroll behaviour.
@@ -235,6 +247,81 @@ scroll behaviour.
 Dial, ModeDial, Gauge and Runway describe world state. They must not score or
 grade the person using the interface. Values and state words are caller-owned;
 the components provide geometry and accessible structure.
+
+### Dial forms
+
+Two forms read a part of a whole from `--dial-part`, from 0 to 1. The `arc` is a half circle
+with a clear start and end, read like progress. The `round` face runs from midday back to midday
+with a trail that strengthens toward the hand; by Day it becomes a sundial, with a soft ink
+shadow and a slightly raised ink hand. Each form wears one colour, moving from info to success as
+it fills, and its hand and hub follow that colour. `data-reading` does not colour a form.
+
+```html
+<div class="l-dial" data-form="arc" style="--dial-part: .67" role="img" aria-label="8 of 12 tasks complete">
+  <span class="l-trail"></span><span class="l-hand"></span><span class="l-hub"></span>
+</div>
+```
+
+The Day look follows the nearest `data-mode`, so a Night region inside a Day page keeps its
+glow. Folio draws both forms in ink with round faces. In React, `<Gauge form="arc">` or
+`form="round"` sets `--dial-part` from the gauge's range and keeps its meter semantics. Write
+the reading in words beside the dial.
+
+## App navigation and sheets
+
+`.l-app-nav` holds icon and label links. On phones it is a bar fixed along the bottom; from
+834px (`52.125rem`) it is a rail fixed to the start edge. Mark the current link with
+`aria-current="page"`; it gets a ringed, tinted icon and a heavier label, and in Folio a filled
+ink circle. Put the icon in `.l-app-nav-icon` with `aria-hidden="true"` and keep a visible
+label. `.l-app-main` pads page content clear of the bar or rail. `data-placement="inline"`
+keeps the same shape in normal flow.
+
+```html
+<nav class="l-app-nav" aria-label="Sections">
+  <a href="/today" aria-current="page"><span class="l-app-nav-icon" aria-hidden="true"><svg>...</svg></span><span>Today</span></a>
+  <a href="/notes"><span class="l-app-nav-icon" aria-hidden="true"><svg>...</svg></span><span>Notes</span></a>
+</nav>
+<main class="l-app-main">...</main>
+```
+
+`.l-sheet` styles a `<dialog>` that rises from the bottom on phones and slides in from the end
+edge on wider screens; `data-side="start"` uses the start edge. Open it with `showModal()` so
+focus moves inside and Escape closes it, and give its close button an action. `.l-sheet-head`
+lines up a heading and the close button. The sheet's surface is opaque in every appearance,
+as is `.l-menu-sheet`, which stays the dropdown for a Menu.
+
+```html
+<dialog class="l-sheet" aria-labelledby="sheet-title">
+  <div class="l-sheet-head"><h2 id="sheet-title">Next visit</h2><button class="l-btn" data-size="small" type="button">Close</button></div>
+  ...
+</dialog>
+```
+
+## Page furniture
+
+`.l-page-head` sets an etched eyebrow (`.l-page-head-eyebrow`) and an italic serif date
+(`.l-page-head-date`, usually a `<time>`) on the first line, with the title
+(`.l-page-head-title`) beneath them in the content column.
+
+`.l-rows` separates a list of rows with the table's row rule. `data-layout="split"` puts a
+trailing `.l-row-meta` value at the end of each row.
+
+`.l-stat` pairs a large figure (`.l-stat-value`, with an optional `.l-stat-unit`), a label
+(`.l-stat-label`) and a small meter (`.l-stat-meter` with `--stat-part` from 0 to 1). The figure
+carries the value, so hide the meter from assistive technology. Its fill is drawn as a border,
+so it holds in print and with forced colours. `--l-stat-ink` changes its colour.
+
+`.l-grade` with `data-grade="strong"`, `"moderate"` or `"limited"` marks the strength of
+evidence with a heavy solid, thin solid or dashed border, so the grades survive greyscale and
+print. Write the grade in the label and show a `.l-grade-key` wherever grades appear.
+
+```html
+<ul class="l-grade-key">
+  <li><span class="l-grade" data-grade="strong">Strong</span> Several consistent sources</li>
+  <li><span class="l-grade" data-grade="moderate">Moderate</span> One good source</li>
+  <li><span class="l-grade" data-grade="limited">Limited</span> Early or indirect</li>
+</ul>
+```
 
 ## Presence, Orb and FocalCatch
 

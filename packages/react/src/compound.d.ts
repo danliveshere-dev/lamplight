@@ -229,8 +229,10 @@ export interface GaugeProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   live?: boolean;
   /** Accessible name - say what is being measured. */
   label: string;
-  /** How many marks the scale carries. Normalised to a whole number from 2 to 101. */
+  /** How many marks the scale carries. Normalised to a whole number from 2 to 101. Not drawn by a form. */
   ticks?: number;
+  /** Draw the reading as a half-circle `arc` track or a `round` face with a trail. The form wears one colour that moves from info to success as it fills; `reading` does not colour it. */
+  form?: 'arc' | 'round';
   className?: string;
 }
 /** A bounded reading instrument. The caller owns what the metric means, its accessible name and any value text; Gauge owns range normalisation and consistent meter ARIA. Visual temperature is explicit, so a high value is never treated as pressure by default. */

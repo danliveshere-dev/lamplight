@@ -446,7 +446,7 @@ export function ModeDial({
 
 export function Gauge({
   value = 0, min = 0, max = 1, valueText, reading = 'quiet',
-  live = false, label, ticks = 9, className, ...rest
+  live = false, label, ticks = 9, form, className, style, ...rest
 }) {
   const validRange = Number.isFinite(min) && Number.isFinite(max) && max > min;
   const safeMin = validRange ? min : 0;
@@ -459,9 +459,13 @@ export function Gauge({
   const sweep = 240;
   const step = sweep / (safeTicks - 1);
 
+  const shaped = form === 'arc' || form === 'round';
+
   return h('div', {
     ...rest,
     className: cx('l-dial', className),
+    style: shaped ? { ...style, '--dial-part': level } : style,
+    'data-form': shaped ? form : undefined,
     'data-reading': heat,
     'data-live': live ? '' : undefined,
     'data-value-invalid': validValue ? undefined : '',
@@ -473,12 +477,14 @@ export function Gauge({
     'aria-valuenow': safeValue,
     'aria-valuetext': valueText,
   },
-    h('span', { className: 'l-ticks' }, Array.from({ length: safeTicks }, (_, i) => h('span', {
-      key: i, className: 'l-tick',
-      style: { '--tick-turn': (-sweep / 2 + step * i) + 'deg' },
-      ...(i / (safeTicks - 1) <= level ? { 'data-on': '' } : {}),
-    }))),
-    h('span', { className: 'l-hand', style: { '--dial-turn': (-sweep / 2 + sweep * level) + 'deg' } }),
+    shaped
+      ? h('span', { className: 'l-trail' })
+      : h('span', { className: 'l-ticks' }, Array.from({ length: safeTicks }, (_, i) => h('span', {
+        key: i, className: 'l-tick',
+        style: { '--tick-turn': (-sweep / 2 + step * i) + 'deg' },
+        ...(i / (safeTicks - 1) <= level ? { 'data-on': '' } : {}),
+      }))),
+    h('span', shaped ? { className: 'l-hand' } : { className: 'l-hand', style: { '--dial-turn': (-sweep / 2 + sweep * level) + 'deg' } }),
     h('span', { className: 'l-hub' }));
 }
 

@@ -151,3 +151,16 @@ test('Gauge lights a live needle and leaves a held one metal', () => {
   assert.match(live, /data-live/);
   assert.doesNotMatch(held, /data-live/);
 });
+
+test('Gauge forms carry the normalised value and a trail instead of ticks', () => {
+  const arc = renderToStaticMarkup(h(Gauge, { form: 'arc', value: 8, max: 12, label: 'Tasks complete', style: { margin: 0 } }));
+  assert.match(arc, /data-form="arc"/);
+  assert.match(arc, /--dial-part:0\.666/);
+  assert.match(arc, /margin:0/);
+  assert.match(arc, /class="l-trail"/);
+  assert.doesNotMatch(arc, /l-tick|--dial-turn/);
+  assert.match(arc, /role="meter"/);
+  const plain = renderToStaticMarkup(h(Gauge, { form: 'square', value: 0.5, label: 'Unknown form' }));
+  assert.doesNotMatch(plain, /data-form|l-trail/);
+  assert.match(plain, /l-tick/);
+});
