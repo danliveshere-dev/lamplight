@@ -32,7 +32,8 @@ const folioScope = ':is(:is(.l-room, html.l-document)[data-surface="folio"], :is
 if (folio.split(folioScope).length !== 2) throw new Error('Folio must have exactly one scoped root');
 const printFolio = folio.replace(folioScope, ':is(.l-room, html.l-document)');
 const folioPrint = readFileSync(join(source, 'folio-print.css'), 'utf8');
-const surfaces = `${ledger}\n${folio}\n@media print {\n@page { margin: 18mm 16mm; }\n${printFolio}\n${folioPrint}\n:is(.l-room, html.l-document) { background: none; }\n}\n`;
+// Print on plain white paper: the page and outermost rooms are white; nested rooms stay clear.
+const surfaces = `${ledger}\n${folio}\n@media print {\n@page { margin: 18mm 16mm; }\n${printFolio}\n${folioPrint}\n:is(.l-room, html.l-document) { background: none; }\nhtml.l-document, .l-room:not(.l-room .l-room) { background: white; }\n}\n`;
 writeFileSync(join(dist, 'surfaces.css'), surfaces.replace(/\/\*[\s\S]*?\*\/\n/g, ''));
 writeFileSync(join(dist, 'lamplight.css'),
   '/* Lamplight core: tokens, scoped components, then modes. Fonts and living light are opt-in. */\n'

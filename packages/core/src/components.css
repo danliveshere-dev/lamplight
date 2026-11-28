@@ -81,6 +81,14 @@ html.l-document :focus-visible {
   isolation: isolate;
 }
 
+/* Stacked cards in normal flow get a gap. Grid and flex rows keep their own gap: the rule
+   only reaches direct children of a room, a panel or a sectioning element, and .l-stack
+   spaces any run of children explicitly. Set --l-stack-gap to tune or zero it. */
+:where(.l-room, .l-panel, main, article, section, aside) > :where(.l-panel, .l-focal-catch) + :where(.l-panel, .l-focal-catch) {
+  margin-block-start: var(--l-stack-gap, var(--lamp-space-4));
+}
+.l-stack { display: grid; gap: var(--l-stack-gap, var(--lamp-space-4)); }
+
 .l-panel::after {
   position: absolute;
   z-index: -2;
@@ -295,8 +303,31 @@ html.l-document :focus-visible {
 .l-select[aria-invalid="true"],
 .l-textarea[aria-invalid="true"] {
   border-color: var(--lamp-danger);
-  background: color-mix(in srgb, var(--lamp-danger) 6%, var(--lamp-surface-sunken));
+  background-color: color-mix(in srgb, var(--lamp-danger) 6%, var(--lamp-surface-sunken));
   box-shadow: var(--lamp-bezel-well), 0 0 18px color-mix(in srgb, var(--lamp-danger) 12%, transparent);
+}
+/* A drawn arrow, inset by the same padding as the text, in the mode's own ink.
+   Forced colours drop gradients, so the native arrow returns there. */
+.l-select:not([multiple]) {
+  --l-select-arrow: .3125rem;
+  appearance: none;
+  padding-inline-end: calc(var(--lamp-space-3) * 2 + var(--l-select-arrow) * 2);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--lamp-text-secondary) 50%),
+    linear-gradient(135deg, var(--lamp-text-secondary) 50%, transparent 50%);
+  background-position:
+    right calc(var(--lamp-space-3) + var(--l-select-arrow)) center,
+    right var(--lamp-space-3) center;
+  background-size: var(--l-select-arrow) var(--l-select-arrow);
+  background-repeat: no-repeat;
+}
+.l-select:not([multiple]):dir(rtl) {
+  background-position:
+    left var(--lamp-space-3) center,
+    left calc(var(--lamp-space-3) + var(--l-select-arrow)) center;
+}
+@media (forced-colors: active) {
+  .l-select:not([multiple]) { appearance: auto; }
 }
 .l-input::placeholder,
 .l-textarea::placeholder { color: var(--lamp-text-muted); font-style: italic; }
@@ -538,7 +569,7 @@ html.l-document :focus-visible {
 .l-crumbs [aria-current="page"] { color: var(--lamp-phosphor); }
 
 .l-menu { position: relative; display: inline-block; }
-.l-menu .l-menu-sheet { position: absolute; z-index: 8; top: calc(100% + var(--lamp-space-2)); right: 0; min-width: 15rem; overflow: hidden; border: 1px solid var(--lamp-glass-hairline); border-radius: var(--lamp-radius-lg); padding: var(--lamp-space-2); background: var(--lamp-glass-bg); box-shadow: var(--lamp-focal-halo-hover); }
+.l-menu .l-menu-sheet { position: absolute; z-index: 8; top: calc(100% + var(--lamp-space-2)); right: 0; min-width: 15rem; overflow: hidden; border: 1px solid var(--lamp-glass-hairline); border-radius: var(--lamp-radius-lg); padding: var(--lamp-space-2); background: var(--lamp-surface-raised); box-shadow: var(--lamp-focal-halo-hover); }
 .l-menu [role="menuitem"] { display: flex; width: 100%; align-items: center; text-align: left; color: var(--lamp-text-secondary); }
 .l-menu [role="menuitem"]:hover,
 .l-menu [role="menuitem"]:focus-visible { background: color-mix(in srgb, var(--lamp-candle) 6%, transparent); color: var(--lamp-candle); }
