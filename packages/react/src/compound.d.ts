@@ -231,7 +231,7 @@ export interface GaugeProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   label: string;
   /** How many marks the scale carries. Normalised to a whole number from 2 to 101. Not drawn by a form. */
   ticks?: number;
-  /** Draw the reading as a half-circle `arc` track or a `round` face with a trail. The form wears one colour that moves from info to success as it fills; `reading` does not colour it. */
+  /** Draw the reading as a half-circle `arc` track or a `round` face with a trail. The form wears one colour that moves from info to success as it fills; `reading` does not colour it. Without this prop, a `data-form` of exactly "arc" or "round" chooses the form too. */
   form?: 'arc' | 'round';
   className?: string;
 }

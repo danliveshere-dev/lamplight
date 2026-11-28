@@ -172,3 +172,20 @@ test('Gauge forwards a caller data-form when no form is chosen', () => {
   const chosen = renderToStaticMarkup(h(Gauge, { 'data-form': 'legacy', form: 'round', value: 0.5, label: 'Chosen' }));
   assert.match(chosen, /data-form="round"/);
 });
+
+test('Gauge honours a caller data-form of arc or round and keeps other values ordinary', () => {
+  const round = renderToStaticMarkup(h(Gauge, { 'data-form': 'round', value: 0.75, label: 'Capacity' }));
+  assert.match(round, /data-form="round"/);
+  assert.match(round, /--dial-part:0\.75/);
+  assert.match(round, /class="l-trail"/);
+  assert.doesNotMatch(round, /l-tick|--dial-turn/);
+  const arc = renderToStaticMarkup(h(Gauge, { 'data-form': 'arc', value: 0.25, label: 'Capacity' }));
+  assert.match(arc, /data-form="arc"/);
+  assert.match(arc, /--dial-part:0\.25/);
+  const legacy = renderToStaticMarkup(h(Gauge, { 'data-form': 'legacy', value: 0.75, label: 'Capacity' }));
+  assert.match(legacy, /data-form="legacy"/);
+  assert.match(legacy, /--dial-turn:60deg/);
+  assert.doesNotMatch(legacy, /l-trail|--dial-part/);
+  const prop = renderToStaticMarkup(h(Gauge, { 'data-form': 'legacy', form: 'arc', value: 0.5, label: 'Capacity' }));
+  assert.match(prop, /data-form="arc"/);
+});

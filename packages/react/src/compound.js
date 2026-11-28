@@ -459,13 +459,17 @@ export function Gauge({
   const sweep = 240;
   const step = sweep / (safeTicks - 1);
 
-  const shaped = form === 'arc' || form === 'round';
+  // The form prop wins; otherwise a caller's data-form of exactly arc or round is honoured, so
+  // the markup and the CSS always agree. Any other data-form passes through on the ordinary dial.
+  const forms = ['arc', 'round'];
+  const effective = form !== undefined ? form : rest['data-form'];
+  const shaped = forms.includes(effective);
 
   return h('div', {
     ...rest,
     className: cx('l-dial', className),
     style: shaped ? { ...style, '--dial-part': level } : style,
-    ...(shaped && { 'data-form': form }),
+    ...(shaped && { 'data-form': effective }),
     'data-reading': heat,
     'data-live': live ? '' : undefined,
     'data-value-invalid': validValue ? undefined : '',
