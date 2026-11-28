@@ -99,7 +99,7 @@
   & .l-btn[data-kind="danger"] { border-style: dashed; }
   & .l-btn::after { display: none; }
 
-  & .l-dial[data-form] { --gauge: var(--lamp-text); }
+  & .l-dial:is([data-form="arc"], [data-form="round"]) { --gauge: var(--lamp-text); }
   & .l-stat-meter { --l-stat-ink: var(--lamp-text); background: none; border-block-end: 1px solid var(--lamp-text); }
   & .l-grade { border-color: var(--lamp-text); color: var(--lamp-text); }
   & .l-segmented[data-size="compact"] button[aria-pressed="true"] {

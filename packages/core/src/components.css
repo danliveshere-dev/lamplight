@@ -81,15 +81,9 @@ html.l-document :focus-visible {
   isolation: isolate;
 }
 
-/* Stacked cards get a gap where Lamplight owns the flow: directly inside a room or a panel,
-   which Lamplight never lays out as a grid or flex row. Elsewhere spacing stays with the
-   parent; wrap a run of cards in .l-stack, which spaces with gap alone. Set --l-stack-gap to
-   tune or zero it. */
-:where(.l-room, .l-panel) > :where(.l-panel, .l-focal-catch) + :where(.l-panel, .l-focal-catch) {
-  margin-block-start: var(--l-stack-gap, var(--lamp-space-4));
-}
+/* A stack spaces a run of cards with gap alone, so it never staggers a grid or flex row.
+   Stacking is opt-in: wrap stacked cards in .l-stack. Set --l-stack-gap to tune it. */
 .l-stack { display: grid; gap: var(--l-stack-gap, var(--lamp-space-4)); }
-.l-stack > :where(.l-panel, .l-focal-catch) { margin-block-start: 0; }
 
 .l-panel::after {
   position: absolute;
@@ -655,12 +649,13 @@ html.l-document kbd,
    round  a full face read from midday back to midday, with a trail that strengthens toward
           the hand. By Day it is a sundial: the filled part is a soft ink shadow and the hand a
           slightly raised ink gnomon.
+   Only these two values are forms; any other data-form keeps the ordinary dial.
    A form wears one colour, moving from info to success as it fills; data-reading does not
    colour it. The hand and hub wear the form's colour. The Day look follows the nearest mode
    through --l-dial-day, so a Night island inside a Day page keeps its glow. */
 [data-mode="night"] { --l-dial-day: 0; }
 [data-mode="day"] { --l-dial-day: 1; }
-.l-dial[data-form] {
+.l-dial:is([data-form="arc"], [data-form="round"]) {
   --l-dial-p: clamp(0, var(--dial-part, 0), 1);
   --l-dial-d: var(--l-dial-day, 0);
   --gauge: color-mix(in oklch, var(--lamp-success) calc(var(--l-dial-p) * 100%), var(--lamp-info));
@@ -672,8 +667,8 @@ html.l-document kbd,
   --l-dial-ink: color-mix(in srgb, var(--lamp-text) calc(var(--l-dial-d) * 100%), var(--gauge));
   --l-dial-raise: var(--l-dial-d);
 }
-.l-dial[data-form]::before { content: none; }
-.l-dial[data-form] .l-trail {
+.l-dial:is([data-form="arc"], [data-form="round"])::before { content: none; }
+.l-dial:is([data-form="arc"], [data-form="round"]) .l-trail {
   position: absolute;
   border-radius: var(--lamp-radius-full);
   pointer-events: none;
@@ -682,7 +677,7 @@ html.l-document kbd,
     drop-shadow(0 0 14px color-mix(in srgb, var(--l-dial-ink) calc(30% * (1 - var(--l-dial-d))), transparent))
     blur(calc(.6px * var(--l-dial-raise)));
 }
-.l-dial[data-form] .l-hand {
+.l-dial:is([data-form="arc"], [data-form="round"]) .l-hand {
   width: calc(2px + 1px * var(--l-dial-raise));
   left: calc(50% - 1px - .5px * var(--l-dial-raise));
   background: linear-gradient(90deg, color-mix(in srgb, var(--l-dial-ink) calc(100% - 22% * var(--l-dial-raise)), var(--lamp-paper-white)), var(--l-dial-ink));
@@ -691,7 +686,7 @@ html.l-document kbd,
     1px 1px 1.5px color-mix(in srgb, var(--lamp-ink) calc(32% * var(--l-dial-raise)), transparent),
     0 0 6px color-mix(in srgb, var(--l-dial-ink) calc(55% * (1 - var(--l-dial-d))), transparent);
 }
-.l-dial[data-form] .l-hub {
+.l-dial:is([data-form="arc"], [data-form="round"]) .l-hub {
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--l-dial-ink) calc(100% - 30% * var(--l-dial-raise)), var(--lamp-paper-white)), var(--l-dial-ink) 70%);
   box-shadow:
     0 0 16px 4px color-mix(in srgb, var(--l-dial-ink) calc(42% * (1 - var(--l-dial-d))), transparent),
@@ -743,10 +738,10 @@ html.l-document kbd,
   box-shadow: var(--lamp-dial-tick-halo);
   content: "";
 }
-.l-dial[data-form][data-unavailable] .l-trail { background: var(--lamp-glass-hairline); filter: none; }
+.l-dial:is([data-form="arc"], [data-form="round"])[data-unavailable] .l-trail { background: var(--lamp-glass-hairline); filter: none; }
 /* Forced colours drop the gradients that draw the hand and hub; a system border keeps the reading. */
 @media (forced-colors: active) {
-  .l-dial[data-form] :is(.l-hand, .l-hub) { border: 1px solid CanvasText; }
+  .l-dial:is([data-form="arc"], [data-form="round"]) :is(.l-hand, .l-hub) { border: 1px solid CanvasText; }
 }
 
 .l-runway { display: grid; grid-template-columns: auto minmax(5rem, 1fr) auto; gap: var(--lamp-space-3); align-items: center; color: var(--lamp-text-secondary); font-size: var(--lamp-text-sm); }

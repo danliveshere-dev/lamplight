@@ -13,8 +13,8 @@ local files or serve the extracted browser starter. See the [adoption guide](../
   longer show the page through them. Circles stay round on Folio (dials, hubs, dial trails, status
   dots and chapter knots) while boxes and pills keep square corners. Buttons are flat ink, with
   the primary action printed in reverse on screen. Folio prints on plain white paper.
-- **Small fixes.** Stacked panels get a gap of their own (`--l-stack-gap`, with `.l-stack` for
-  explicit stacks), and grid rows stay aligned. The select draws a padded arrow in the mode's
+- **Small fixes.** Wrap stacked panels in the new `.l-stack` to give them a gap
+  (`--l-stack-gap`); it uses grid gap alone, so grids and flex rows stay aligned. The select draws a padded arrow in the mode's
   ink and returns to the system arrow with forced colours. The menu sheet is opaque in Night
   and Day.
 - **New components.** A small button (`data-size="small"`); `arc` and `round` dial forms read from
@@ -36,8 +36,7 @@ Diagrams is not part of this release and keeps its own version.
    new pin.
 3. Open one Folio page and one dial with your content. Folio circles are round again and buttons
    are flat ink; if you relied on `--lamp-radius-full: 0` for a pill on Folio, square it yourself.
-4. If stacked panels already had your own spacing, check the new gap. Set `--l-stack-gap: 0` on
-   their container to keep the old layout.
+4. Wrap stacked cards in `.l-stack` to give them a gap. Nothing changes for cards you have not wrapped.
 5. If you link to `chapters.html` from the browser download, link to `components.html#chapter-rail`
    instead.
 6. Leave a separately pinned Diagrams stylesheet as it is.

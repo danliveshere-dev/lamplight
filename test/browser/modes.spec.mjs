@@ -354,22 +354,18 @@ test('Folio keeps circles round, squares pills and flattens buttons', async ({ p
   await expect(page.locator('#primary')).toHaveCSS('background-color', 'rgb(20, 17, 24)');
 });
 
-test('stacked panels get a gap in a room, and grids, flex rows and stacks keep their own gap', async ({ page }) => {
+test('cards stack only in .l-stack, so rooms and panels used as grids or flex rows stay aligned', async ({ page }) => {
   await open(page);
   await page.getByTestId('room').evaluate(room => room.insertAdjacentHTML('beforeend',
-    '<div class="l-panel" id="first">One</div><div class="l-panel" id="second">Two</div>'
-    + '<section id="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:20px"><div class="l-panel">A</div><div class="l-panel">B</div></section>'
-    + '<section id="flex" style="display:flex;gap:20px"><article class="l-panel">A</article><article class="l-panel">B</article></section>'
-    + '<section id="stacked"><div class="l-panel">A</div><div class="l-panel">B</div></section>'
+    '<main class="l-room" id="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:20px"><div class="l-panel">A</div><div class="l-panel">B</div></main>'
+    + '<main class="l-room" id="flex" style="display:flex;gap:20px"><article class="l-panel">A</article><article class="l-panel">B</article></main>'
+    + '<div class="l-panel" id="panel-grid" style="display:grid;grid-template-columns:1fr 1fr"><div class="l-panel">A</div><div class="l-panel">B</div></div>'
     + '<div class="l-stack" id="stack"><div class="l-panel">A</div><div class="l-panel">B</div></div>'));
-  await expect(page.locator('#second')).toHaveCSS('margin-top', '16px');
-  for (const id of ['#grid', '#flex']) {
+  for (const id of ['#grid', '#flex', '#panel-grid']) {
     const tops = await page.locator(`${id} > .l-panel`).evaluateAll(panels => panels.map(panel => panel.getBoundingClientRect().top));
     expect(tops[0]).toBe(tops[1]);
     await expect(page.locator(`${id} > .l-panel`).nth(1)).toHaveCSS('margin-top', '0px');
   }
-  await expect(page.locator('#stacked > .l-panel').nth(1)).toHaveCSS('margin-top', '0px');
-  await expect(page.locator('#stack > .l-panel').nth(1)).toHaveCSS('margin-top', '0px');
   const gap = await page.locator('#stack > .l-panel').evaluateAll(([a, b]) => b.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
   expect(gap).toBeCloseTo(16, 1);
 });
@@ -385,6 +381,11 @@ test('dial forms follow the nearest mode and colour the hand with the form', asy
   expect(hand).not.toContain('rgb(201, 168, 106)');
   expect(hand).toMatch(/linear-gradient/);
   expect(await page.locator('#night-dial .l-trail').evaluate(el => getComputedStyle(el).filter)).toMatch(/drop-shadow/);
+  await page.getByTestId('room').evaluate(room => room.insertAdjacentHTML('beforeend',
+    '<div class="l-dial" data-form="legacy" id="legacy-dial"><span class="l-hand" style="--dial-turn:60deg"></span><span class="l-hub"></span></div>'));
+  expect(await page.locator('#legacy-dial').evaluate(el => getComputedStyle(el, '::before').content)).not.toBe('none');
+  expect(await page.locator('#legacy-dial .l-hand').evaluate(el => getComputedStyle(el).transform)).not.toBe('none');
+  expect(await prop(page.locator('#legacy-dial'), '--l-dial-d')).toBe('');
 });
 
 test('listbox selects keep the platform appearance', async ({ page }) => {

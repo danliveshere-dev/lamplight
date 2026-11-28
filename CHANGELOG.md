@@ -4,7 +4,7 @@
 
 - Made the on-screen Folio sheet opaque so sticky headers, menus and sheets do not show the page through them, and printed Folio on plain white.
 - Kept circles round on Folio while boxes and pills stay square, and gave buttons a flat ink treatment.
-- Gave stacked panels a default gap that leaves grid rows aligned, added `.l-stack`, made the menu sheet opaque and drew a padded select arrow.
+- Added `.l-stack` to give stacked cards a gap without staggering grids, made the menu sheet opaque and drew a padded select arrow.
 - Added a small button size, arc and round dial forms, app navigation, a dialog sheet, a page header with a date, hairline rows, a stat with a meter and evidence grade badges.
 - Added React `Button` `size` and `Gauge` `form` props.
 - Retired the Chapters page; the component reference now demonstrates the chapter rail.

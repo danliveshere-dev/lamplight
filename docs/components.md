@@ -56,11 +56,10 @@ different reading purposes. `Actions`, `Button`, `Ask` and `Outcome` support a
 small decision without turning the page into a queue. Use one focal panel in
 a view. In a Ledger, use `.l-lead` for one lead per region.
 
-Consecutive panels and focal catches that are direct children of a Room or a panel are spaced
-by `--l-stack-gap` (`--lamp-space-4` by default). Lamplight never lays those out as grids or
-flex rows. Everywhere else spacing stays with the parent, so grids and flex rows keep their own
-`gap`. Wrap a run of cards in `.l-stack` to space it with a grid gap alone, or set
-`--l-stack-gap: 0` to remove the gap.
+Stacking cards is opt-in. Wrap a run of panels or focal catches in `.l-stack`, which spaces
+them with a grid gap of `--l-stack-gap` (`--lamp-space-4` by default). Lamplight adds no margin
+between sibling cards, so a Room, a panel or any other container used as a grid or flex row keeps
+its own alignment and `gap`.
 
 `.l-btn[data-size="small"]` is a smaller button for dense rows; React uses `<Button
 size="small">`. It is 32px high, and keeps the 48px minimum on coarse pointers. In Folio every button is flat
