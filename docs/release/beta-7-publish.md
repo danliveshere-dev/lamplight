@@ -16,13 +16,15 @@ exists, so the beta.7 download links on `main` never point at a missing release.
 ## 1. Check the candidate locally
 
 ```sh
+set -euo pipefail
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/lamplight-beta7.XXXXXX")
 echo "Evidence folder: $WORK"
 git fetch origin
 git switch claude/beta7
-git status --short            # must print nothing
+test -z "$(git status --short)"
 git log --oneline origin/main..claude/beta7
-git merge-base --is-ancestor origin/main claude/beta7 && echo "based on public main"
+git merge-base --is-ancestor origin/main claude/beta7
+echo "based on public main"
 npm ci --ignore-scripts --no-audit --no-fund
 npm test
 npm run qa:packages
@@ -33,6 +35,7 @@ npm run beta:check
 ## 2. Push the branch and open a pull request
 
 ```sh
+set -euo pipefail
 git push -u origin claude/beta7
 gh pr create --base main --head claude/beta7 \
   --title "Lamplight 0.1.0-beta.7" \
@@ -44,6 +47,7 @@ gh pr create --base main --head claude/beta7 \
 Capture the commit first, so the checks you accept are the checks of that exact commit.
 
 ```sh
+set -euo pipefail
 REPO=$(gh repo view --json nameWithOwner --jq .nameWithOwner)   # the public lamplight repository
 RELEASE=$(gh pr view claude/beta7 --json headRefOid --jq .headRefOid)
 echo "Candidate commit: $RELEASE"
@@ -52,9 +56,8 @@ gh pr checks claude/beta7 --watch --fail-fast
 # Every check run and status recorded for $RELEASE itself must have succeeded.
 gh api "repos/$REPO/commits/$RELEASE/check-runs" --paginate \
   --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
-gh api "repos/$REPO/commits/$RELEASE/check-runs" --paginate \
-  --jq '[.check_runs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")] | length'
-# must print 0
+test "$(gh api "repos/$REPO/commits/$RELEASE/check-runs" --paginate \
+  --jq '[.check_runs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")] | length')" = 0 || { echo "a check on $RELEASE did not pass"; exit 1; }
 gh api "repos/$REPO/commits/$RELEASE/status" --jq '.state'   # success, or pending with no statuses
 test "$(gh pr view claude/beta7 --json headRefOid --jq .headRefOid)" = "$RELEASE" && echo "PR head unchanged"
 ```
@@ -67,14 +70,16 @@ something was pushed after the candidate was chosen.
 ## 4. Build twice from the checked commit and compare
 
 ```sh
+set -euo pipefail
 git switch --detach "$RELEASE"
 test "$(git rev-parse HEAD)" = "$RELEASE"
-git status --short               # must print nothing
+test -z "$(git status --short)"
 npm ci --ignore-scripts --no-audit --no-fund
 npm run beta:build
 cp -R .beta "$WORK/first"
 npm run beta:build
-diff -r "$WORK/first" .beta && echo "identical builds"
+diff -r "$WORK/first" .beta
+echo "identical builds"
 grep "\"head\": \"$RELEASE\"" .beta/manifest.json
 (cd .beta && shasum -a 256 -c SHA256SUMS)
 ```
@@ -82,15 +87,18 @@ grep "\"head\": \"$RELEASE\"" .beta/manifest.json
 ## 5. Tag the checked commit
 
 ```sh
+set -euo pipefail
 git tag -a v0.1.0-beta.7 -m "Lamplight 0.1.0-beta.7 community beta" "$RELEASE"
 test "$(git rev-parse 'v0.1.0-beta.7^{commit}')" = "$RELEASE"
-git cat-file -t v0.1.0-beta.7    # must print: tag
+test "$(git cat-file -t v0.1.0-beta.7)" = tag
+grep -q "\"head\": \"$RELEASE\"" .beta/manifest.json
 git push origin v0.1.0-beta.7
 ```
 
 ## 6. Create the GitHub prerelease with the five files
 
 ```sh
+set -euo pipefail
 gh release create v0.1.0-beta.7 --verify-tag --prerelease \
   --title "Lamplight 0.1.0-beta.7" \
   --notes-file docs/release/beta-release-notes.md \
@@ -112,6 +120,7 @@ Only now, with the release in place, does `main` move. Never use GitHub's merge 
 create a different commit from the one checked, tagged and released.
 
 ```sh
+set -euo pipefail
 git switch main
 git pull --ff-only origin main
 git merge --ff-only "$RELEASE"
@@ -123,6 +132,7 @@ If the fast-forward fails, public `main` moved during publication. Stop. Do not 
 and release stay on `$RELEASE` as published. Integrate instead, keeping `$RELEASE` in history:
 
 ```sh
+set -euo pipefail
 git switch -c release/beta7-land "$RELEASE"
 git merge origin/main            # a merge commit, never a rebase
 git merge-base --is-ancestor "$RELEASE" HEAD && echo "released commit kept"
@@ -136,6 +146,7 @@ that landed it. Then continue with step 8, branching from the new `main`.
 ## 8. Record the publication in a second fast-forwarded commit
 
 ```sh
+set -euo pipefail
 git switch -c release/beta7-record main
 ```
 
@@ -150,6 +161,7 @@ Then edit, using `$DIGEST` and `$RELEASE`:
   and give its release date.
 
 ```sh
+set -euo pipefail
 npm test
 npm run privacy
 git add scripts/beta/stage-site.mjs docs/release/beta-publication.md docs/release/beta-readiness.md TODO.md
@@ -160,9 +172,8 @@ gh pr create --base main --head release/beta7-record \
 RECORD=$(gh pr view release/beta7-record --json headRefOid --jq .headRefOid)
 test "$(git rev-parse release/beta7-record)" = "$RECORD"
 gh pr checks release/beta7-record --watch --fail-fast
-gh api "repos/$REPO/commits/$RECORD/check-runs" --paginate \
-  --jq '[.check_runs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")] | length'
-# must print 0
+test "$(gh api "repos/$REPO/commits/$RECORD/check-runs" --paginate \
+  --jq '[.check_runs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")] | length')" = 0 || { echo "a check on $RECORD did not pass"; exit 1; }
 test "$(gh pr view release/beta7-record --json headRefOid --jq .headRefOid)" = "$RECORD" && echo "PR head unchanged"
 git switch main
 git merge --ff-only "$RECORD"
@@ -176,6 +187,9 @@ Dispatch the publishing run, then find that run by its event and source commit. 
 "the latest run": pushing `main` in step 8 also starts an automatic candidate build.
 
 ```sh
+set -euo pipefail
+git fetch origin
+test "$(git rev-parse origin/main)" = "$RECORD" || { echo "main moved after the record; stop"; exit 1; }
 SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 gh workflow run pages.yml --ref main -f publish=true
 sleep 10
@@ -183,8 +197,8 @@ RUN=$(gh run list --workflow pages.yml --event workflow_dispatch --branch main -
   --json databaseId,headSha,createdAt \
   --jq "[.[] | select(.headSha == \"$RECORD\" and .createdAt >= \"$SINCE\")][0].databaseId")
 echo "Publishing run: $RUN"
-gh run view "$RUN" --json event,headSha,headBranch --jq '[.event, .headSha, .headBranch] | @tsv'
-# must print: workflow_dispatch, $RECORD, main
+test -n "$RUN" && test "$RUN" != null
+test "$(gh run view "$RUN" --json event,headSha,headBranch --jq '[.event, .headSha, .headBranch] | @tsv')" = "$(printf 'workflow_dispatch\t%s\tmain' "$RECORD")"
 gh run watch "$RUN" --exit-status
 ```
 
@@ -196,6 +210,7 @@ rather than deploying anything else.
 ## 10. Verify the live downloads
 
 ```sh
+set -euo pipefail
 SITE=https://danliveshere-dev.github.io/lamplight/
 mkdir "$WORK/live"
 for name in lamplight-core-0.1.0-beta.7.tgz lamplight-react-0.1.0-beta.7.tgz \
