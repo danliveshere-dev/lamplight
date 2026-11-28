@@ -39,19 +39,30 @@ gh pr create --base main --head claude/beta7 \
   --body-file docs/release/beta-release-notes.md
 ```
 
-## 3. Wait for the hosted checks and capture the checked commit
+## 3. Capture the candidate commit, then check its results
+
+Capture the commit first, so the checks you accept are the checks of that exact commit.
 
 ```sh
-gh pr checks claude/beta7 --watch --fail-fast
+REPO=$(gh repo view --json nameWithOwner --jq .nameWithOwner)   # the public lamplight repository
 RELEASE=$(gh pr view claude/beta7 --json headRefOid --jq .headRefOid)
-echo "Checked commit: $RELEASE"
-test "$(git rev-parse claude/beta7)" = "$RELEASE" && echo "local branch matches the checked commit"
+echo "Candidate commit: $RELEASE"
+test "$(git rev-parse claude/beta7)" = "$RELEASE"
+gh pr checks claude/beta7 --watch --fail-fast
+# Every check run and status recorded for $RELEASE itself must have succeeded.
+gh api "repos/$REPO/commits/$RELEASE/check-runs" --paginate \
+  --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
+gh api "repos/$REPO/commits/$RELEASE/check-runs" --paginate \
+  --jq '[.check_runs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")] | length'
+# must print 0
+gh api "repos/$REPO/commits/$RELEASE/status" --jq '.state'   # success, or pending with no statuses
+test "$(gh pr view claude/beta7 --json headRefOid --jq .headRefOid)" = "$RELEASE" && echo "PR head unchanged"
 ```
 
-Every check must pass: CI on Node 22.23.4 and 24, the Node 20 packed-consumer smoke, package QA
+The list must include CI on Node 22.23.4 and 24, the Node 20 packed-consumer smoke, package QA
 and audit, Chromium, Firefox and WebKit browser checks, CodeQL, dependency review and the Pages
-candidate build. If the local branch and `$RELEASE` differ, stop: something was committed or
-pushed after the checks ran.
+candidate build. If the PR head or the local branch differs from `$RELEASE` at any point, stop:
+something was pushed after the candidate was chosen.
 
 ## 4. Build twice from the checked commit and compare
 
@@ -108,13 +119,24 @@ test "$(git rev-parse HEAD)" = "$RELEASE"
 git push origin main
 ```
 
-If the fast-forward fails, public `main` moved after the branch was cut. Stop and ask for the
-branch to be rebased and checked again; the tag and release stay as they are.
+If the fast-forward fails, public `main` moved during publication. Stop. Do not rebase: the tag
+and release stay on `$RELEASE` as published. Integrate instead, keeping `$RELEASE` in history:
+
+```sh
+git switch -c release/beta7-land "$RELEASE"
+git merge origin/main            # a merge commit, never a rebase
+git merge-base --is-ancestor "$RELEASE" HEAD && echo "released commit kept"
+git push -u origin release/beta7-land
+```
+
+Open a pull request for it, check it as in step 3, fast-forward `main` to its checked head and
+push. In the publication record, say that the tag stays on `$RELEASE` and name the merge commit
+that landed it. Then continue with step 8, branching from the new `main`.
 
 ## 8. Record the publication in a second fast-forwarded commit
 
 ```sh
-git switch -c release/beta7-record "$RELEASE"
+git switch -c release/beta7-record main
 ```
 
 Then edit, using `$DIGEST` and `$RELEASE`:
@@ -135,9 +157,13 @@ git commit -m "docs(release): record the beta.7 publication and pin its manifest
 git push -u origin release/beta7-record
 gh pr create --base main --head release/beta7-record \
   --title "Record the beta.7 publication" --body "Pins the beta.7 release manifest and records the publication."
-gh pr checks release/beta7-record --watch --fail-fast
 RECORD=$(gh pr view release/beta7-record --json headRefOid --jq .headRefOid)
 test "$(git rev-parse release/beta7-record)" = "$RECORD"
+gh pr checks release/beta7-record --watch --fail-fast
+gh api "repos/$REPO/commits/$RECORD/check-runs" --paginate \
+  --jq '[.check_runs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")] | length'
+# must print 0
+test "$(gh pr view release/beta7-record --json headRefOid --jq .headRefOid)" = "$RECORD" && echo "PR head unchanged"
 git switch main
 git merge --ff-only "$RECORD"
 test "$(git rev-parse HEAD)" = "$RECORD"
