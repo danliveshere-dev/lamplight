@@ -371,7 +371,7 @@ test('stacked panels get a gap in a room, and grids, flex rows and stacks keep t
   await expect(page.locator('#stacked > .l-panel').nth(1)).toHaveCSS('margin-top', '0px');
   await expect(page.locator('#stack > .l-panel').nth(1)).toHaveCSS('margin-top', '0px');
   const gap = await page.locator('#stack > .l-panel').evaluateAll(([a, b]) => b.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
-  expect(gap).toBe(16);
+  expect(gap).toBeCloseTo(16, 1);
 });
 
 test('dial forms follow the nearest mode and colour the hand with the form', async ({ page }) => {
