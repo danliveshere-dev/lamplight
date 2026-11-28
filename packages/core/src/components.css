@@ -81,13 +81,15 @@ html.l-document :focus-visible {
   isolation: isolate;
 }
 
-/* Stacked cards in normal flow get a gap. Grid and flex rows keep their own gap: the rule
-   only reaches direct children of a room, a panel or a sectioning element, and .l-stack
-   spaces any run of children explicitly. Set --l-stack-gap to tune or zero it. */
-:where(.l-room, .l-panel, main, article, section, aside) > :where(.l-panel, .l-focal-catch) + :where(.l-panel, .l-focal-catch) {
+/* Stacked cards get a gap where Lamplight owns the flow: directly inside a room or a panel,
+   which Lamplight never lays out as a grid or flex row. Elsewhere spacing stays with the
+   parent; wrap a run of cards in .l-stack, which spaces with gap alone. Set --l-stack-gap to
+   tune or zero it. */
+:where(.l-room, .l-panel) > :where(.l-panel, .l-focal-catch) + :where(.l-panel, .l-focal-catch) {
   margin-block-start: var(--l-stack-gap, var(--lamp-space-4));
 }
 .l-stack { display: grid; gap: var(--l-stack-gap, var(--lamp-space-4)); }
+.l-stack > :where(.l-panel, .l-focal-catch) { margin-block-start: 0; }
 
 .l-panel::after {
   position: absolute;
@@ -307,9 +309,10 @@ html.l-document :focus-visible {
   background-color: color-mix(in srgb, var(--lamp-danger) 6%, var(--lamp-surface-sunken));
   box-shadow: var(--lamp-bezel-well), 0 0 18px color-mix(in srgb, var(--lamp-danger) 12%, transparent);
 }
-/* A drawn arrow, inset by the same padding as the text, in the mode's own ink.
-   Forced colours drop gradients, so the native arrow returns there. */
-.l-select:not([multiple]) {
+/* A drawn arrow on single-row selects, inset by the same padding as the text, in the mode's
+   own ink. Listboxes ([multiple] or a size above 1) keep the platform appearance. Forced
+   colours drop gradients, so the native arrow returns there. */
+.l-select:not([multiple]):is(:not([size]), [size="0"], [size="1"]) {
   --l-select-arrow: .3125rem;
   appearance: none;
   padding-inline-end: calc(var(--lamp-space-3) * 2 + var(--l-select-arrow) * 2);
@@ -322,13 +325,13 @@ html.l-document :focus-visible {
   background-size: var(--l-select-arrow) var(--l-select-arrow);
   background-repeat: no-repeat;
 }
-.l-select:not([multiple]):dir(rtl) {
+.l-select:not([multiple]):is(:not([size]), [size="0"], [size="1"]):dir(rtl) {
   background-position:
     left var(--lamp-space-3) center,
     left calc(var(--lamp-space-3) + var(--l-select-arrow)) center;
 }
 @media (forced-colors: active) {
-  .l-select:not([multiple]) { appearance: auto; }
+  .l-select:not([multiple]):is(:not([size]), [size="0"], [size="1"]) { appearance: auto; }
 }
 .l-input::placeholder,
 .l-textarea::placeholder { color: var(--lamp-text-muted); font-style: italic; }
@@ -741,6 +744,10 @@ html.l-document kbd,
   content: "";
 }
 .l-dial[data-form][data-unavailable] .l-trail { background: var(--lamp-glass-hairline); filter: none; }
+/* Forced colours drop the gradients that draw the hand and hub; a system border keeps the reading. */
+@media (forced-colors: active) {
+  .l-dial[data-form] :is(.l-hand, .l-hub) { border: 1px solid CanvasText; }
+}
 
 .l-runway { display: grid; grid-template-columns: auto minmax(5rem, 1fr) auto; gap: var(--lamp-space-3); align-items: center; color: var(--lamp-text-secondary); font-size: var(--lamp-text-sm); }
 .l-runway .l-flame { width: .55rem; height: .55rem; border-radius: var(--lamp-radius-full); background: var(--runway-colour, var(--lamp-phosphor)); box-shadow: 0 0 9px var(--runway-colour, var(--lamp-phosphor)); }
@@ -860,28 +867,33 @@ html.l-document kbd,
 .l-field[data-beam-focus="true"] .l-select,
 .l-field[data-beam-focus="true"] .l-textarea { box-shadow: var(--lamp-bezel-well), 0 0 18px color-mix(in srgb, var(--lamp-dusk) 16%, transparent); }
 
-/* App navigation: icon and label links. A bottom bar on phones, a vertical rail from the
-   tablet breakpoint (834px, projected as 52.125rem). It is fixed by default; inline placement
-   keeps the shape in normal flow. Pad the content with .l-app-main. The current item carries
-   aria-current="page" and gets a ringed, tinted icon and a heavier label. */
+/* App navigation: icon and label links. A bottom bar on phones, a rail on the inline-start
+   edge from the tablet breakpoint (834px, projected as 52.125rem). It is fixed by default;
+   inline placement keeps the shape in normal flow. .l-app-main reserves exactly the bar's
+   height or the rail's width: set --l-app-nav-bar or --l-app-nav-rail on a shared ancestor to
+   change both together. Labels stay on one line so the bar never outgrows its reservation.
+   The current item carries aria-current="page" and gets a ringed, tinted icon and a heavier label. */
 .l-app-nav {
-  --l-app-nav-rail: 5.5rem;
   position: fixed;
   z-index: 10;
-  inset: auto 0 0;
+  inset-block: auto 0;
+  inset-inline: 0;
+  box-sizing: border-box;
   display: grid;
+  block-size: calc(var(--l-app-nav-bar, 4.5rem) + env(safe-area-inset-bottom, 0px));
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   align-items: center;
   margin: 0;
   border-block-start: 1px solid var(--lamp-glass-hairline);
-  padding: var(--lamp-space-2) var(--lamp-space-1) calc(var(--lamp-space-2) + env(safe-area-inset-bottom, 0px));
+  padding: var(--lamp-space-1) var(--lamp-space-1) calc(var(--lamp-space-1) + env(safe-area-inset-bottom, 0px));
   background: var(--lamp-surface-panel);
   list-style: none;
 }
 .l-app-nav[data-placement="inline"] { position: static; }
 .l-app-nav a {
   display: flex;
+  min-width: 0;
   min-height: var(--lamp-size-control-touch);
   flex-direction: column;
   gap: 2px;
@@ -889,14 +901,17 @@ html.l-document kbd,
   justify-content: center;
   color: var(--lamp-text-muted);
   font-size: var(--lamp-text-xs);
+  line-height: 1.2;
   text-decoration: none;
 }
+.l-app-nav a > :not(.l-app-nav-icon) { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .l-app-nav a:hover { color: var(--lamp-text); }
 .l-app-nav a:focus-visible { border-radius: var(--lamp-radius-md); outline: var(--lamp-focus-ring); outline-offset: var(--lamp-focus-offset); }
 .l-app-nav-icon {
   display: grid;
   width: 2.375rem;
   height: 2.375rem;
+  flex: none;
   place-items: center;
   border: 1px solid transparent;
   border-radius: var(--lamp-radius-full);
@@ -909,11 +924,13 @@ html.l-document kbd,
   box-shadow: var(--lamp-chapter-dot-halo);
   color: var(--lamp-accent);
 }
-.l-app-main { padding-block-end: calc(4.25rem + env(safe-area-inset-bottom, 0px)); }
+.l-app-main { padding-block-end: calc(var(--l-app-nav-bar, 4.5rem) + env(safe-area-inset-bottom, 0px)); }
 @media (width >= 52.125rem) {
   .l-app-nav {
-    inset: 0 auto 0 0;
-    width: var(--l-app-nav-rail);
+    inset-block: 0;
+    inset-inline: 0 auto;
+    inline-size: var(--l-app-nav-rail, 5.5rem);
+    block-size: auto;
     grid-auto-flow: row;
     grid-auto-rows: min-content;
     align-content: start;
@@ -924,14 +941,19 @@ html.l-document kbd,
     padding: var(--lamp-space-8) var(--lamp-space-1) var(--lamp-space-5);
   }
   .l-app-nav[data-placement="inline"] { overflow: visible; }
-  .l-app-main { padding-block-end: 0; padding-inline-start: 5.5rem; }
+  .l-app-main { padding-block-end: 0; padding-inline-start: var(--l-app-nav-rail, 5.5rem); }
+}
+@media print {
+  .l-app-nav { display: none; }
+  .l-app-main { padding-block-end: 0; padding-inline-start: 0; }
 }
 
-/* A dialog sheet: from the bottom on phones, from the side on wider screens. Open it with
-   showModal(); the backdrop dims the page. data-side="start" mirrors the side sheet. */
+/* A dialog sheet: from the bottom on phones, from the inline-end edge on wider screens. Open it
+   with showModal(); the backdrop dims the page. data-side="start" uses the inline-start edge. */
 .l-sheet {
   --l-sheet-from: translateY(100%);
-  inset: auto 0 0;
+  inset-block: auto 0;
+  inset-inline: 0;
   width: 100%;
   max-width: none;
   max-height: 85dvh;
@@ -951,19 +973,27 @@ html.l-document kbd,
 @media (width >= 52.125rem) {
   .l-sheet {
     --l-sheet-from: translateX(100%);
-    inset: 0 0 0 auto;
+    inset-block: 0;
+    inset-inline: auto 0;
     width: min(24rem, 100%);
     height: 100dvh;
     max-height: none;
-    margin: 0 0 0 auto;
-    border-radius: var(--lamp-radius-xl) 0 0 var(--lamp-radius-xl);
+    margin-block: 0;
+    margin-inline: auto 0;
+    border-radius: 0;
+    border-start-start-radius: var(--lamp-radius-xl);
+    border-end-start-radius: var(--lamp-radius-xl);
   }
+  .l-sheet:dir(rtl) { --l-sheet-from: translateX(-100%); }
   .l-sheet[data-side="start"] {
     --l-sheet-from: translateX(-100%);
-    inset: 0 auto 0 0;
-    margin: 0 auto 0 0;
-    border-radius: 0 var(--lamp-radius-xl) var(--lamp-radius-xl) 0;
+    inset-inline: 0 auto;
+    margin-inline: 0 auto;
+    border-radius: 0;
+    border-start-end-radius: var(--lamp-radius-xl);
+    border-end-end-radius: var(--lamp-radius-xl);
   }
+  .l-sheet[data-side="start"]:dir(rtl) { --l-sheet-from: translateX(100%); }
 }
 
 /* Page header: an etched eyebrow, a title and an italic serif date, in the content column. */
@@ -1104,6 +1134,7 @@ html.l-document[data-motion="reduced"] { scroll-behavior: auto; }
   .l-check,
   .l-disclosure summary,
   .l-tabs [role="tab"] { min-height: var(--lamp-size-control-touch); }
+  .l-btn[data-size="small"] { min-height: var(--lamp-size-control-touch); }
 }
 
 @media (max-width: 37.5rem) {

@@ -56,14 +56,14 @@ different reading purposes. `Actions`, `Button`, `Ask` and `Outcome` support a
 small decision without turning the page into a queue. Use one focal panel in
 a view. In a Ledger, use `.l-lead` for one lead per region.
 
-Consecutive panels and focal catches that are direct children of a Room, a panel, `main`,
-`article`, `section` or `aside` are spaced by `--l-stack-gap` (`--lamp-space-4` by default).
-Grid and flex rows built from other containers keep their own `gap`, so side-by-side panels stay
-aligned. Wrap any run of children in `.l-stack` to space them explicitly, or set
+Consecutive panels and focal catches that are direct children of a Room or a panel are spaced
+by `--l-stack-gap` (`--lamp-space-4` by default). Lamplight never lays those out as grids or
+flex rows. Everywhere else spacing stays with the parent, so grids and flex rows keep their own
+`gap`. Wrap a run of cards in `.l-stack` to space it with a grid gap alone, or set
 `--l-stack-gap: 0` to remove the gap.
 
 `.l-btn[data-size="small"]` is a smaller button for dense rows; React uses `<Button
-size="small">`. It keeps a 32px target, above the 24px minimum. In Folio every button is flat
+size="small">`. It is 32px high, and keeps the 48px minimum on coarse pointers. In Folio every button is flat
 ink: a ruled box with no bezel face or press light, and on screen the primary action is printed
 in reverse.
 
@@ -71,8 +71,9 @@ in reverse.
 
 The class and React contracts include Field, Input, Select, Textarea, Toggle,
 Check, Segmented, Menu, Tabs, Crumbs, Disclosure, Table, KeyValue, Status and
-Chip. `.l-select` draws its own arrow in the mode's secondary ink, inset from the edge by the
-same padding as its text; with forced colours it returns to the system arrow. The React bindings provide the documented ARIA relationships and keyboard mechanics for interactive components. Plain HTML classes provide styling, not the JavaScript needed to implement an interactive menu or tabs. Use native elements where suitable or implement and test the necessary interaction. A caller owns truthful labels, useful error text and domain meaning.
+Chip. A single-row `.l-select` draws its own arrow in the mode's secondary ink, inset from the edge
+by the same padding as its text; with forced colours it returns to the system arrow. Listboxes
+(`multiple`, or `size` above 1) keep the platform appearance. The React bindings provide the documented ARIA relationships and keyboard mechanics for interactive components. Plain HTML classes provide styling, not the JavaScript needed to implement an interactive menu or tabs. Use native elements where suitable or implement and test the necessary interaction. A caller owns truthful labels, useful error text and domain meaning.
 
 ## Appearance switcher
 
@@ -263,7 +264,8 @@ it fills, and its hand and hub follow that colour. `data-reading` does not colou
 ```
 
 The Day look follows the nearest `data-mode`, so a Night region inside a Day page keeps its
-glow. Folio draws both forms in ink with round faces. In React, `<Gauge form="arc">` or
+glow. Folio draws both forms in ink with round faces. With forced colours the hand and hub keep
+a system-colour border. In React, `<Gauge form="arc">` or
 `form="round"` sets `--dial-part` from the gauge's range and keeps its meter semantics. Write
 the reading in words beside the dial.
 
@@ -272,9 +274,13 @@ the reading in words beside the dial.
 `.l-app-nav` holds icon and label links. On phones it is a bar fixed along the bottom; from
 834px (`52.125rem`) it is a rail fixed to the start edge. Mark the current link with
 `aria-current="page"`; it gets a ringed, tinted icon and a heavier label, and in Folio a filled
-ink circle. Put the icon in `.l-app-nav-icon` with `aria-hidden="true"` and keep a visible
-label. `.l-app-main` pads page content clear of the bar or rail. `data-placement="inline"`
-keeps the same shape in normal flow.
+ink circle. Put the icon in `.l-app-nav-icon` with `aria-hidden="true"` and keep a short
+visible label; labels stay on one line and are truncated rather than wrapped. `.l-app-main` pads
+page content by exactly the bar's height (`--l-app-nav-bar`, 4.5rem plus the safe area) or the
+rail's width (`--l-app-nav-rail`, 5.5rem); set either on a shared ancestor to change both. The
+rail sits on the inline-start edge, so it moves to the right in right-to-left pages. Print hides
+the navigation and removes the offset. `data-placement="inline"` keeps the same shape in
+normal flow.
 
 ```html
 <nav class="l-app-nav" aria-label="Sections">
@@ -284,8 +290,9 @@ keeps the same shape in normal flow.
 <main class="l-app-main">...</main>
 ```
 
-`.l-sheet` styles a `<dialog>` that rises from the bottom on phones and slides in from the end
-edge on wider screens; `data-side="start"` uses the start edge. Open it with `showModal()` so
+`.l-sheet` styles a `<dialog>` that rises from the bottom on phones and slides in from the
+inline-end edge on wider screens; `data-side="start"` uses the inline-start edge. Both follow
+the writing direction. Open it with `showModal()` so
 focus moves inside and Escape closes it, and give its close button an action. `.l-sheet-head`
 lines up a heading and the close button. The sheet's surface is opaque in every appearance,
 as is `.l-menu-sheet`, which stays the dropdown for a Menu.

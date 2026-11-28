@@ -354,13 +354,24 @@ test('Folio keeps circles round, squares pills and flattens buttons', async ({ p
   await expect(page.locator('#primary')).toHaveCSS('background-color', 'rgb(20, 17, 24)');
 });
 
-test('stacked panels get a gap in normal flow but not inside a grid', async ({ page }) => {
+test('stacked panels get a gap in a room, and grids, flex rows and stacks keep their own gap', async ({ page }) => {
   await open(page);
   await page.getByTestId('room').evaluate(room => room.insertAdjacentHTML('beforeend',
-    '<section id="stack"><div class="l-panel">One</div><div class="l-panel" id="second">Two</div></section>'));
+    '<div class="l-panel" id="first">One</div><div class="l-panel" id="second">Two</div>'
+    + '<section id="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:20px"><div class="l-panel">A</div><div class="l-panel">B</div></section>'
+    + '<section id="flex" style="display:flex;gap:20px"><article class="l-panel">A</article><article class="l-panel">B</article></section>'
+    + '<section id="stacked"><div class="l-panel">A</div><div class="l-panel">B</div></section>'
+    + '<div class="l-stack" id="stack"><div class="l-panel">A</div><div class="l-panel">B</div></div>'));
   await expect(page.locator('#second')).toHaveCSS('margin-top', '16px');
-  const tops = await page.locator('.qa-grid > .l-panel').evaluateAll(panels => panels.map(panel => panel.getBoundingClientRect().top));
-  expect(tops[0]).toBe(tops[1]);
+  for (const id of ['#grid', '#flex']) {
+    const tops = await page.locator(`${id} > .l-panel`).evaluateAll(panels => panels.map(panel => panel.getBoundingClientRect().top));
+    expect(tops[0]).toBe(tops[1]);
+    await expect(page.locator(`${id} > .l-panel`).nth(1)).toHaveCSS('margin-top', '0px');
+  }
+  await expect(page.locator('#stacked > .l-panel').nth(1)).toHaveCSS('margin-top', '0px');
+  await expect(page.locator('#stack > .l-panel').nth(1)).toHaveCSS('margin-top', '0px');
+  const gap = await page.locator('#stack > .l-panel').evaluateAll(([a, b]) => b.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
+  expect(gap).toBe(16);
 });
 
 test('dial forms follow the nearest mode and colour the hand with the form', async ({ page }) => {
@@ -374,6 +385,39 @@ test('dial forms follow the nearest mode and colour the hand with the form', asy
   expect(hand).not.toContain('rgb(201, 168, 106)');
   expect(hand).toMatch(/linear-gradient/);
   expect(await page.locator('#night-dial .l-trail').evaluate(el => getComputedStyle(el).filter)).toMatch(/drop-shadow/);
+});
+
+test('listbox selects keep the platform appearance', async ({ page }) => {
+  await open(page);
+  await page.getByTestId('room').evaluate(room => room.insertAdjacentHTML('beforeend',
+    '<select class="l-select" id="list" size="4"><option>One</option><option>Two</option></select>'
+    + '<select class="l-select" id="many" multiple><option>One</option></select>'
+    + '<select class="l-select" id="single" size="1"><option>One</option></select>'));
+  for (const id of ['#list', '#many']) {
+    await expect(page.locator(id)).not.toHaveCSS('appearance', 'none');
+    expect(await page.locator(id).evaluate(el => getComputedStyle(el).backgroundImage)).not.toMatch(/linear-gradient/);
+  }
+  await expect(page.locator('#single')).toHaveCSS('appearance', 'none');
+});
+
+test('the fixed app bar reserves its own height, sits at inline start in RTL and leaves print', async ({ page }) => {
+  const markup = '<nav class="l-app-nav" id="nav" aria-label="Sections">'
+    + ['Today', 'A much longer section label', 'Places', 'Settings'].map((label, i) => `<a href="#"${i ? '' : ' aria-current="page"'}><span class="l-app-nav-icon" aria-hidden="true"></span><span>${label}</span></a>`).join('')
+    + '</nav><main class="l-app-main" id="main"><p>Content</p></main>';
+  await page.setViewportSize({ width: 360, height: 700 });
+  await open(page);
+  await page.getByTestId('room').evaluate((room, html) => room.insertAdjacentHTML('beforeend', html), markup);
+  const sizes = await page.evaluate(() => ({ bar: document.querySelector('#nav').getBoundingClientRect().height, reserved: parseFloat(getComputedStyle(document.querySelector('#main')).paddingBottom) }));
+  expect(sizes.bar).toBeLessThanOrEqual(sizes.reserved + 0.5);
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+  const rtl = await page.evaluate(() => ({ right: document.querySelector('#nav').getBoundingClientRect().right, width: innerWidth - (document.documentElement.clientWidth < innerWidth ? innerWidth - document.documentElement.clientWidth : 0), padRight: getComputedStyle(document.querySelector('#main')).paddingRight, padLeft: getComputedStyle(document.querySelector('#main')).paddingLeft }));
+  expect(Math.abs(rtl.right - rtl.width)).toBeLessThan(1);
+  expect(rtl.padRight).toBe('88px');
+  expect(rtl.padLeft).toBe('0px');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#nav')).toBeHidden();
+  await expect(page.locator('#main')).toHaveCSS('padding-right', '0px');
 });
 
 test('the select draws a padded arrow and keeps it when invalid', async ({ page }) => {
