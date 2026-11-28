@@ -230,3 +230,20 @@ test('the component reference sheet opens as a modal and closes', async ({ page 
   await sheet.getByRole('button', { name: 'Close' }).click();
   await expect(sheet).toBeHidden();
 });
+
+test('the component reference rail follows the masthead across the sticky breakpoint', async ({ page }) => {
+  const offset = () => page.locator('.rail-demo').evaluate(layout => layout.style.getPropertyValue('--l-chapter-header-offset'));
+  const header = () => page.locator('.masthead').evaluate(el => `${el.getBoundingClientRect().height}px`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(root + 'components.html');
+  await expect(page.locator('.l-chapter-rail')).toHaveAttribute('data-enhanced', '');
+  expect(await offset()).toBe('');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect.poll(offset).toBe(await header());
+  await page.locator('.l-case-overview a[href="#demo-care"]').click();
+  const gap = await page.evaluate(() => document.querySelector('#demo-care').getBoundingClientRect().top - document.querySelector('.masthead').getBoundingClientRect().bottom);
+  expect(gap).toBeGreaterThanOrEqual(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(offset).toBe('');
+  await expect(page.locator('.masthead')).toHaveCSS('position', 'static');
+});
