@@ -66,7 +66,7 @@ main { max-width: 76rem; margin: auto; } section { padding: clamp(3rem, 7vw, 6re
    page surface, which is opaque in every appearance. */
 @media (min-width: 701px) {
   #showcase > .masthead:has(#appearance-switcher) { position: sticky; top: 0; z-index: 3; background: var(--lamp-surface-page); }
-  #showcase:has(> .masthead #appearance-switcher) main :is(main > section, h3)[id] { scroll-margin-top: 6.5rem; }
+  #showcase:has(> .masthead #appearance-switcher) main :is(main > section, h3)[id] { scroll-margin-top: calc(var(--masthead-height, 6.5rem) + 1rem); }
 }
 @media print { #showcase > .masthead { position: static; } }
 .reference-small { margin-block: 1.5rem 0; }

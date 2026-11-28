@@ -122,3 +122,15 @@ document.querySelectorAll('[data-sheet-open]').forEach(button => {
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) sheet.close();
   });
 });
+
+// In-page anchors clear the sticky masthead by its measured height, which grows when it wraps.
+const stickyHeader = document.querySelector('#showcase > .masthead');
+if (stickyHeader && stickyHeader.querySelector('#appearance-switcher')) {
+  const measureHeader = () => room.style.setProperty('--masthead-height', `${Math.ceil(stickyHeader.getBoundingClientRect().height)}px`);
+  measureHeader();
+  // A link from elsewhere may have scrolled before the height was known; place its target again.
+  const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (target) target.scrollIntoView({ block: 'start' });
+  if ('ResizeObserver' in window) new ResizeObserver(measureHeader).observe(stickyHeader);
+  else window.addEventListener('resize', measureHeader);
+}

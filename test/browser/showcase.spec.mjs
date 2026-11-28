@@ -247,3 +247,18 @@ test('the component reference rail follows the masthead across the sticky breakp
   await expect.poll(offset).toBe('');
   await expect(page.locator('.masthead')).toHaveCSS('position', 'static');
 });
+
+test('reference anchors clear a wrapped sticky masthead just above the breakpoint', async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 900 });
+  await page.goto(root + 'components.html#chapter-rail');
+  const masthead = page.locator('.masthead');
+  await expect(masthead).toHaveCSS('position', 'sticky');
+  const height = await masthead.evaluate(el => el.getBoundingClientRect().height);
+  expect(height).toBeGreaterThan(104);
+  const clearance = selector => page.evaluate(sel => document.querySelector(sel).getBoundingClientRect().top - document.querySelector('.masthead').getBoundingClientRect().bottom, selector);
+  await expect.poll(() => clearance('#chapter-rail')).toBeGreaterThanOrEqual(0);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator('.reference-disclosure summary').click();
+  await page.getByRole('navigation', { name: 'Component reference sections' }).getByRole('link', { name: 'Instruments' }).click();
+  await expect.poll(() => clearance('#instruments')).toBeGreaterThanOrEqual(0);
+});
