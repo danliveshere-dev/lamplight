@@ -203,3 +203,30 @@ test('copy starter writes the full prompt when clipboard access succeeds',async(
  await expect(page.locator('#prompt-common-coding-agent').locator('..').locator('.copy-status')).toHaveText('Copied.');
  expect(await page.evaluate(()=>window.copiedStarter)).toBe(await page.locator('#prompt-common-coding-agent').textContent());
 });
+
+test('the retired chapters page is gone and the rail lives on the component reference', async ({ page, request }) => {
+  for (const path of ['index.html', 'examples.html', 'components.html', 'principles.html']) {
+    await page.goto(root + path);
+    expect(await page.locator('a[href*="chapters.html"]').count()).toBe(0);
+  }
+  expect((await request.get(root + 'chapters.html')).status()).toBe(404);
+  await page.goto(root + 'components.html');
+  const rail = page.locator('.l-chapter-rail');
+  await expect(rail).toHaveAttribute('data-enhanced', '');
+  await page.locator('.l-case-overview a[href="#demo-care"]').click();
+  await expect(page.locator('#demo-care')).toBeInViewport();
+  await expect(rail.locator('a[href="#demo-care"]')).toHaveAttribute('aria-current', 'location');
+});
+
+test('the component reference sheet opens as a modal and closes', async ({ page }) => {
+  await page.goto(root + 'components.html');
+  await page.getByRole('button', { name: 'Open the sheet' }).click();
+  const sheet = page.locator('#reference-sheet');
+  await expect(sheet).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Next visit' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await page.getByRole('button', { name: 'Open the sheet' }).click();
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(sheet).toBeHidden();
+});

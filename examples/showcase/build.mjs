@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 const output = new URL('./dist/', import.meta.url);
 rmSync(output, { recursive: true, force: true });
 mkdirSync(output, { recursive: true });
-for (const file of ['index.html', 'examples.html', 'components.html', 'chapters.html', 'principles.html', 'showcase.css', 'showcase.js']) {
+for (const file of ['index.html', 'examples.html', 'components.html', 'principles.html', 'showcase.css', 'showcase.js']) {
   cpSync(new URL(`./${file}`, import.meta.url), new URL(`./${file}`, output));
 }
 for (const file of ['ai-starters.md', 'principles.md']) {
@@ -19,7 +19,7 @@ const hash = createHash('sha256');
 for (const resource of resources) hash.update(resource).update(readFileSync(new URL(resource, output)));
 const version = hash.digest('hex').slice(0, 12);
 writeFileSync(new URL('showcase-core.css', output), layers.map(name => `@import "./core/${name}.css?v=${version}";\n`).join(''));
-for (const file of ['index.html', 'examples.html', 'components.html', 'chapters.html', 'principles.html']) {
+for (const file of ['index.html', 'examples.html', 'components.html', 'principles.html']) {
   const path = new URL(file, output);
   const html = readFileSync(path, 'utf8')
     .replace('<link rel="stylesheet" href="./core/lamplight.css">', `<link rel="stylesheet" href="./showcase-core.css?v=${version}">`)

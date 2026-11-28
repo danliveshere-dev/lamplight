@@ -3,8 +3,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const example = '/examples/showcase/dist/chapters.html';
-const evidence = '.impeccable/review/chapters';
+const example = '/test/browser/chapter-rail-fixture.html';
+const evidence = '.impeccable/review/chapter-rail';
 mkdirSync(evidence, { recursive: true });
 test.use({ reducedMotion: 'reduce', deviceScaleFactor: 2 });
 
@@ -207,5 +207,5 @@ test('static contents, observer fallback, cleanup and Folio print work', async (
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.l-chapter-rail')).toBeHidden();
   for (const chapter of await page.locator('.l-chapter').all()) await expect(chapter).toHaveCSS('break-before', 'page');
-  if (testInfo.project.name === 'chromium') await page.pdf({ path: join(evidence, 'chapters-folio.pdf'), format: 'A4', printBackground: true });
+  if (testInfo.project.name === 'chromium') await page.pdf({ path: join(evidence, 'chapter-rail-folio.pdf'), format: 'A4', printBackground: true });
 });

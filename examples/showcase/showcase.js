@@ -108,3 +108,17 @@ document.querySelectorAll('.copy-prompt').forEach(button => {
     }
   });
 });
+
+// The sheet opens as a modal dialog; Escape and the close button dismiss it.
+document.querySelectorAll('[data-sheet-open]').forEach(button => {
+  const sheet = document.getElementById(button.dataset.sheetOpen);
+  if (!sheet || typeof sheet.showModal !== 'function') return;
+  button.disabled = false;
+  button.addEventListener('click', () => sheet.showModal());
+  sheet.querySelectorAll('[data-sheet-close]').forEach(close => close.addEventListener('click', () => sheet.close()));
+  sheet.addEventListener('click', event => {
+    if (event.target !== sheet) return;
+    const box = sheet.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) sheet.close();
+  });
+});

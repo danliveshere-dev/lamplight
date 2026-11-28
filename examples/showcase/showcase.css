@@ -59,11 +59,27 @@ main { max-width: 76rem; margin: auto; } section { padding: clamp(3rem, 7vw, 6re
 
 @media print { .copy-prompt, .copy-status { display: none; } }
 
-.chapter-demo .masthead { max-inline-size: var(--lamp-chapter-layout-width); padding-block-start: calc(var(--lamp-space-6) + env(safe-area-inset-top, 0px)); background: var(--lamp-surface-page); }
-.chapter-demo:has(.l-chapter-rail[data-enhanced]) .masthead { position: sticky; top: 0; z-index: 2; }
-.chapter-demo main { max-inline-size: var(--lamp-chapter-layout-width); }
-.chapter-demo .chapter-body > section { padding-block: var(--lamp-space-12); }
-.chapter-demo .chapter-body > .l-reading { max-inline-size: var(--lamp-chapter-measure); }
-@media print { .chapter-demo .masthead, .chapter-demo footer { display: none; } }
 
 .reference-overview { margin-block: var(--lamp-space-6); }
+
+/* Pages with the appearance switcher keep it in reach on wider screens. The header takes the
+   page surface, which is opaque in every appearance. */
+@media (min-width: 701px) {
+  #showcase > .masthead:has(#appearance-switcher) { position: sticky; top: 0; z-index: 3; background: var(--lamp-surface-page); }
+  #showcase:has(> .masthead #appearance-switcher) main :is(main > section, h3)[id] { scroll-margin-top: 6.5rem; }
+}
+@media print { #showcase > .masthead { position: static; } }
+.reference-small { margin-block: 1.5rem 0; }
+.app-demo { display: grid; grid-template-columns: auto minmax(0, 1fr); margin-block: 1.5rem; border: 1px solid var(--lamp-glass-hairline); }
+.app-demo-body { padding: clamp(1rem, 3vw, 2rem); }
+.dial-island { display: grid; gap: .75rem; justify-items: center; padding: 1rem; background: var(--lamp-surface-page); color: var(--lamp-text); }
+.dial-island p { max-width: 16ch; text-align: center; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 2rem; max-width: 32rem; }
+.furniture-grid { max-width: 32rem; }
+.rail-demo { margin-block: 1.5rem; }
+.rail-demo-body > section { padding-block: 1rem 3rem; border: 0; }
+@media (max-width: 52.0625rem) {
+  .app-demo { grid-template-columns: minmax(0, 1fr); }
+  .app-demo .l-app-nav { order: 1; }
+}
+@media print { .app-demo .l-app-nav, [data-sheet-open] { display: none; } }
