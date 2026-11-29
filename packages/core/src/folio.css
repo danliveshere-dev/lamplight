@@ -102,6 +102,8 @@
   & .l-chip[data-state="live"]::before { content: "● "; white-space: pre; }
   & .l-chip[data-state="attention"]::before { content: "▲ "; white-space: pre; }
   & :is(.l-presence, .l-orb, .l-toast) { display: none; }
+  /* A skeleton is a blank still to be filled: a dashed ink outline, not a grey tint. */
+  & .l-skeleton span { box-sizing: border-box; border: 1px dashed var(--lamp-text); background: none; }
 
   /* State without colour: filled is running, hatched is waiting on the person, hollow is done. */
   & .l-status { color: var(--lamp-text); }

@@ -296,11 +296,11 @@ html.l-document :focus-visible {
 .l-textarea {
   width: 100%;
   min-height: var(--lamp-size-control);
-  border: 1px solid var(--lamp-glass-hairline);
+  border: 1px solid var(--l-field-edge, var(--lamp-glass-hairline));
   border-radius: var(--lamp-radius-md);
   padding: var(--lamp-space-2) var(--lamp-space-3);
   color: var(--lamp-text);
-  background: var(--lamp-surface-sunken);
+  background: var(--l-field-fill, var(--lamp-surface-sunken));
   box-shadow: var(--lamp-bezel-well);
   transition:
     border-color var(--lamp-motion-cooling) var(--lamp-ease-in-out),
@@ -560,7 +560,7 @@ html.l-document :focus-visible {
 .l-disclosure[open] .l-mark::after { transform: rotate(0); }
 .l-disclosure .l-disclosure-body { padding: 0 0 var(--lamp-space-4) calc(.9rem + var(--lamp-space-3)); color: var(--lamp-text-secondary); }
 
-.l-tabs .l-tablist { position: relative; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 0; overflow: hidden; border: 1px solid var(--lamp-glass-hairline); border-radius: var(--lamp-radius-md); padding: var(--lamp-space-1); background: var(--lamp-surface-sunken); box-shadow: var(--lamp-bezel-well); }
+.l-tabs .l-tablist { position: relative; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 0; overflow: hidden; border: 1px solid var(--l-field-edge, var(--lamp-glass-hairline)); border-radius: var(--lamp-radius-md); padding: var(--lamp-space-1); background: var(--l-field-fill, var(--lamp-surface-sunken)); box-shadow: var(--lamp-bezel-well); }
 .l-tabs [role="tab"] { position: relative; z-index: 1; min-width: 0; min-height: var(--lamp-size-control); border: 0; border-radius: var(--lamp-radius-sm); padding: 0 var(--lamp-space-3); color: var(--lamp-text-muted); background: transparent; cursor: pointer; font-size: var(--lamp-text-sm); font-weight: var(--lamp-weight-medium); letter-spacing: .02em; transition: color var(--lamp-motion-carry) var(--lamp-ease-out), background var(--lamp-motion-carry) var(--lamp-ease-out); }
 .l-tabs [role="tab"][aria-selected="true"] { background: color-mix(in srgb, var(--lamp-candle) 5%, transparent); color: var(--lamp-candle); }
 .l-tabs .l-carrier { position: absolute; z-index: 2; bottom: var(--lamp-space-1); left: 0; width: var(--carrier-width, 3rem); height: 1px; background: linear-gradient(90deg, transparent, var(--lamp-tab-wire) 50%, transparent); box-shadow: var(--lamp-tab-wire-halo); pointer-events: none; transform: translateX(var(--carrier-x, 0)); transition: transform var(--lamp-motion-carry) var(--lamp-ease-out); }
@@ -833,7 +833,7 @@ html.l-document kbd,
   position: relative;
   overflow: hidden;
   min-height: 14rem;
-  border: 1px solid transparent;
+  border: 1px solid var(--l-panel-edge, transparent);
   border-radius: var(--lamp-card-radius);
   padding: var(--lamp-space-6);
   background:

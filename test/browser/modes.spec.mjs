@@ -33,10 +33,14 @@ test('the focal catch follows Day paper and ink without the Night glow', async (
     getComputedStyle(node).boxShadow, getComputedStyle(node, '::before').boxShadow,
   ]);
   for (const shadow of shadows) expect(shadow).not.toMatch(/20px|54px|6px|22px/);
-  await expect(focal.locator('.l-focal-subject')).toHaveCSS('background-color', 'rgba(251, 247, 238, 0.92)');
+  // Day draws the focal subject on white paper inside the same graphite line as other panels.
+  const subject = focal.locator('.l-focal-subject');
+  await expect(subject).toHaveCSS('background-color', 'rgb(255, 253, 248)');
+  expect(await subject.evaluate(node => getComputedStyle(node).borderTopColor)).not.toBe('rgba(0, 0, 0, 0)');
   await focal.evaluate(node => node.dataset.mode = 'night');
   await expect(focal).toHaveCSS('color', 'rgb(232, 220, 196)');
   expect(await prop(focal, '--l-focal-light-strength')).toBe('1');
+  await expect(subject).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
 });
 
 test('Day has no serious accessibility findings', async ({ page }) => {
@@ -96,9 +100,9 @@ test('Ledger turns ambient light off, in either mode', async ({ page }) => {
 test('Folio is ink on plain paper, opaque on screen and clear in print', async ({ page }) => {
   await open(page, { surface: 'folio' });
   const room = page.locator('[data-testid="room"]');
-  // The screen sheet is opaque so sticky headers and bars never show the page through them.
-  expect(await prop(room, '--lamp-surface-page')).toBe('#fffdf8');
-  await expect(room).toHaveCSS('background-color', 'rgb(255, 253, 248)');
+  // The screen sheet is opaque plain white so sticky headers and bars never show the page through them.
+  expect(await prop(room, '--lamp-surface-page')).toBe('white');
+  await expect(room).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await page.emulateMedia({ media: 'print' });
   expect(await prop(room, '--lamp-surface-page')).toBe('transparent');
   await expect(room).toHaveCSS('background-color', 'rgb(255, 255, 255)');
@@ -253,7 +257,7 @@ test('nested Rooms honour their nearest explicit mode and Folio takes precedence
   await inner.evaluate(el => el.dataset.mode = 'night');
   await expect(inner).toHaveCSS('color-scheme', 'light');
   await expect(inherited).toHaveCSS('color-scheme', 'light');
-  expect(await prop(inherited, '--lamp-surface-page')).toBe('#fffdf8');
+  expect(await prop(inherited, '--lamp-surface-page')).toBe('white');
   await expect(inherited.locator('.l-panel')).toHaveCSS('border-top-width', '2px');
 });
 
@@ -289,7 +293,7 @@ test('Ledger suppresses light in nested mode islands', async ({ page }) => {
 });
 
 
-test('Ledger keeps Day focal islands and presence free of ambient light', async ({ page }) => {
+test('Ledger keeps Day focal panels and presence free of ambient light', async ({ page }) => {
   await open(page, { surface: 'ledger', mode: 'day' });
   const room = page.locator('[data-testid="room"]');
   await room.evaluate(el => {

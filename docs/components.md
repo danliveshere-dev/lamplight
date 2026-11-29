@@ -44,6 +44,8 @@ The rule and dots carry no ARIA meaning. Pair meaningful state with a visible
 word or shape, as in “Live” above, and use native or ARIA semantics when the
 content needs them. For a custom tone, set `--l-tone` on the marked element to a remapped Lamplight
 semantic token such as `var(--lamp-accent)`, rather than a raw Night colour.
+The tone colours the Lead line, the thread rule and head, and live knots. Ordinary knots are
+embers whatever the tone; set `--l-knot-fill` on one to recolour it.
 Night uses a soft halo; Day is quieter without a halo, Ledger removes the
 halo, and Folio and print use plain text-coloured rules and dots even when a
 custom tone is set. The Lead line's internal, partial-width rule is distinct
@@ -358,5 +360,5 @@ states, navigation policy and copy do not belong in this repository.
 Pair meaningful state with a visible word or shape and suitable native or ARIA semantics. For example, a status labelled “Ready” remains understandable without its colour. Do not use motion alone to convey a change. The React Menu and Tabs bindings provide their documented arrow-key, Home and End behaviour; Menu also supports Escape. A styled HTML element does not acquire these behaviours from CSS. Test the whole interaction with a keyboard and assistive technology in the consuming application.
 
 Custom properties resolve where they are declared. When a Thread contains a nested mode
-boundary, redeclare a custom `--l-tone` on the Knot inside that boundary so its semantic
+boundary, redeclare a custom `--l-tone` (or `--l-knot-fill` for an ordinary knot) on the Knot inside that boundary so its semantic
 colour resolves in the local mode. The default tone already resolves on each mark.

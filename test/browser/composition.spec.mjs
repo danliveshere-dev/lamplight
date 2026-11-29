@@ -42,7 +42,11 @@ for (const mode of ['night','day']) for (const surface of ['study','ledger','fol
     if (surface === 'folio') expect((await read(page,'#thread')).background).toBe('rgba(0, 0, 0, 0)');
     if (surface !== 'folio') expect((await read(page,'#thread','::after')).image).toContain('url(');
     const glows = mode === 'night' && surface === 'study';
-    for (const mark of [lead,head,knot]) expect(mark.shadow.includes('10px')).toBe(glows);
+    // The lead line and thread head are lit; a live knot keeps only a small light.
+    for (const mark of [lead,head]) expect(mark.shadow.includes('10px')).toBe(glows);
+    expect(knot.shadow.includes('6px')).toBe(glows);
+    const ember = await read(page,'#thread .l-knot:last-child','::before');
+    expect(ember.shadow).toBe('none');
     if (surface === 'folio') {
       const ink = (await read(page,'#thread')).color;
       for (const mark of [lead,head,knot]) expect(mark.background).toBe(ink);
@@ -84,12 +88,13 @@ test('printing overrides custom and live tones to plain ink in every mode',async
   }
 });
 
-test('a Thread preserves the focal background and ordinary knots remap their own tone',async({page})=>{
+test('a Thread preserves the focal background and an ordinary knot takes its own fill',async({page})=>{
   await open(page,{mode:'day'});
   await page.locator('#thread').evaluate(el=>{
     el.dataset.depth='focal';
     const knot=el.querySelector('.l-knot:last-child');
-    knot.style.setProperty('--l-tone','var(--lamp-dusk)');
+    // Ordinary knots are embers whatever the thread's tone; --l-knot-fill recolours one.
+    knot.style.setProperty('--l-knot-fill','var(--lamp-dusk)');
     knot.dataset.mode='day';
   });
   const panel=await read(page,'#thread');

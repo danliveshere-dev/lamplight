@@ -17,6 +17,8 @@
   --l-btn-quiet-ink: var(--lamp-text);
   --l-btn-ghost-ink: var(--lamp-text-secondary);
   --l-btn-ghost-line: underline var(--l-day-line);
+  --l-field-edge: var(--l-day-line);
+  --l-field-fill: var(--lamp-paper-white);
   --l-seg-fill: var(--lamp-paper-white);
   --l-seg-ink: var(--lamp-text-secondary);
   --l-seg-on-fill: var(--l-day-wash);
@@ -61,6 +63,8 @@
   --l-btn-quiet-ink: initial;
   --l-btn-ghost-ink: initial;
   --l-btn-ghost-line: initial;
+  --l-field-edge: initial;
+  --l-field-fill: initial;
   --l-seg-fill: initial;
   --l-seg-ink: initial;
   --l-seg-on-fill: initial;
@@ -105,7 +109,9 @@
     --l-btn-quiet-ink: initial;
     --l-btn-ghost-ink: initial;
     --l-btn-ghost-line: initial;
-    --l-seg-fill: initial;
+    --l-field-edge: initial;
+  --l-field-fill: initial;
+  --l-seg-fill: initial;
     --l-seg-ink: initial;
     --l-seg-on-fill: initial;
     --l-seg-on-ink: initial;
