@@ -96,7 +96,9 @@ test('pages fit and capture desktop and mobile including the active toolbar', as
     for (const path of ['index.html', 'examples.html', 'components.html', 'principles.html']) {
       await page.goto(root + path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      await page.screenshot({ path: testInfo.outputPath(`${path}-${viewport.width}.png`), fullPage: true });
+      // WebKit cannot capture beyond 32767px; a long page at phone width keeps the viewport capture.
+      const fullPage = await page.evaluate(() => document.documentElement.scrollHeight <= 32000);
+      await page.screenshot({ path: testInfo.outputPath(`${path}-${viewport.width}.png`), fullPage });
       if (path === 'index.html') {
         await page.locator('#start').scrollIntoViewIfNeeded();
         await page.locator('.ai-starters summary').first().click();
