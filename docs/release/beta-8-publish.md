@@ -33,6 +33,11 @@ test -z "$(git status --short)"
 git log --oneline origin/main..claude/beta8
 git merge-base --is-ancestor origin/main claude/beta8
 echo "based on public main"
+# Steps 7 and 8 switch to main here. Stop now if another worktree (such as the beta.7 one,
+# after publishing beta.7) still has main checked out, before anything is tagged or released.
+HERE=$(git rev-parse --show-toplevel)
+OTHER=$(git worktree list --porcelain | awk -v here="$HERE" '/^worktree /{w=substr($0,10)} $0=="branch refs/heads/main" && w!=here {print w}')
+test -z "$OTHER" || { echo "main is checked out in $OTHER; run: git -C \"$OTHER\" switch --detach"; exit 1; }
 npm ci --ignore-scripts --no-audit --no-fund
 npm test
 npm run qa:packages
@@ -67,7 +72,8 @@ gh api "repos/$REPO/commits/$RELEASE/check-runs" --paginate \
 test "$(gh api "repos/$REPO/commits/$RELEASE/check-runs" --paginate \
   --jq '[.check_runs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")] | length')" = 0 || { echo "a check on $RELEASE did not pass"; exit 1; }
 gh api "repos/$REPO/commits/$RELEASE/status" --jq '.state'   # success, or pending with no statuses
-test "$(gh pr view claude/beta8 --json headRefOid --jq .headRefOid)" = "$RELEASE" && echo "PR head unchanged"
+test "$(gh pr view claude/beta8 --json headRefOid --jq .headRefOid)" = "$RELEASE"
+echo "PR head unchanged"
 ```
 
 The list must include CI on Node 22.23.4 and 24, the Node 20 packed-consumer smoke, package QA
@@ -117,7 +123,8 @@ gh release create v0.1.0-beta.8 --verify-tag --prerelease \
   .beta/manifest.json
 gh release download v0.1.0-beta.8 --dir "$WORK/download"
 (cd "$WORK/download" && shasum -a 256 -c SHA256SUMS)
-cmp "$WORK/download/manifest.json" .beta/manifest.json && echo "manifest matches"
+cmp "$WORK/download/manifest.json" .beta/manifest.json
+echo "manifest matches"
 DIGEST=$(shasum -a 256 .beta/manifest.json | cut -d' ' -f1)
 echo "Manifest digest: $DIGEST"
 ```
@@ -143,7 +150,8 @@ and release stay on `$RELEASE` as published. Integrate instead, keeping `$RELEAS
 set -euo pipefail
 git switch -c release/beta8-land "$RELEASE"
 git merge origin/main            # a merge commit, never a rebase
-git merge-base --is-ancestor "$RELEASE" HEAD && echo "released commit kept"
+git merge-base --is-ancestor "$RELEASE" HEAD
+echo "released commit kept"
 git push -u origin release/beta8-land
 ```
 
@@ -183,7 +191,8 @@ test "$(git rev-parse release/beta8-record)" = "$RECORD"
 gh pr checks release/beta8-record --watch --fail-fast
 test "$(gh api "repos/$REPO/commits/$RECORD/check-runs" --paginate \
   --jq '[.check_runs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")] | length')" = 0 || { echo "a check on $RECORD did not pass"; exit 1; }
-test "$(gh pr view release/beta8-record --json headRefOid --jq .headRefOid)" = "$RECORD" && echo "PR head unchanged"
+test "$(gh pr view release/beta8-record --json headRefOid --jq .headRefOid)" = "$RECORD"
+echo "PR head unchanged"
 git switch main
 git merge --ff-only "$RECORD"
 test "$(git rev-parse HEAD)" = "$RECORD"
@@ -227,7 +236,8 @@ for name in lamplight-core-0.1.0-beta.8.tgz lamplight-react-0.1.0-beta.8.tgz \
   curl -fsSL -o "$WORK/live/$name" "${SITE}downloads/$name"
 done
 (cd "$WORK/live" && shasum -a 256 -c SHA256SUMS)
-cmp "$WORK/live/manifest.json" "$WORK/download/manifest.json" && echo "live manifest matches"
+cmp "$WORK/live/manifest.json" "$WORK/download/manifest.json"
+echo "live manifest matches"
 curl -s -o /dev/null -w '%{http_code}\n' "${SITE}chapters.html"   # expect 404
 ```
 
