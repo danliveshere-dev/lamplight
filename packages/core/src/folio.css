@@ -104,13 +104,18 @@
   & :is(.l-presence, .l-orb, .l-toast) { display: none; }
   /* A skeleton is a blank still to be filled: a dashed ink outline, not a grey tint. */
   & .l-skeleton span { box-sizing: border-box; border: 1px dashed var(--lamp-text); background: none; }
+  /* The selected tab is marked by weight and its ink carrier, not a grey fill. */
+  & .l-tabs [role="tab"][aria-selected="true"] { background: none; font-weight: var(--lamp-weight-semibold); }
 
-  /* State without colour: filled is running, hatched is waiting on the person, hollow is done. */
+  /* State without colour: filled is running, hatched is waiting on the person, hollow is done, square is an error. */
   & .l-status { color: var(--lamp-text); }
   & .l-status::before { width: .7rem; height: .7rem; box-sizing: border-box; background: var(--lamp-text); box-shadow: none; }
   & .l-status[data-state="ready"] { font-weight: var(--lamp-weight-semibold); }
   & .l-status[data-state="ready"]::before { border: 1px solid var(--lamp-text); background: var(--l-hatch); }
   & .l-status[data-state="settled"]::before { border: 1.5px solid var(--lamp-text); background: none; }
+  /* An error is the one square mark, and an invalid field takes a double rule. */
+  & .l-status[data-state="error"]::before { border-radius: 0; }
+  & :is(.l-input, .l-select, .l-textarea)[aria-invalid="true"] { border: 3px double var(--lamp-text); }
   & .l-chip { color: var(--lamp-text); }
 
   /* Instruments are drawn, not lit: a ruled face, ink hands, heavier ticks for the reading. */
