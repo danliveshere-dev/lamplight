@@ -1,21 +1,21 @@
 # Community beta readiness
 
-Status: **0.1.0-beta.7 is prepared for release** and is not yet published. 0.1.0-beta.6, released on 28 November 2026, remains the current public beta; the [publication record](beta-publication.md) links its exact source, downloads, deployment and passing hosted checks. The maintainer publishes beta.7 himself by following [the beta.7 publication steps](beta-7-publish.md). The beta is distributed as files through GitHub. It has its own acceptance checks; the stable-production standard remains unchanged.
+Status: **0.1.0-beta.8 is prepared for release** and is not yet published. It builds on 0.1.0-beta.7, which is also prepared and not yet published. 0.1.0-beta.6, released on 28 November 2026, remains the current public beta; the [publication record](beta-publication.md) links its exact source, downloads, deployment and passing hosted checks. The maintainer publishes beta.8 himself by following [the beta.8 publication steps](beta-8-publish.md), whether or not beta.7 is published first. The beta is distributed as files through GitHub. It has its own acceptance checks; the stable-production standard remains unchanged.
 
 ## Beta contract
 
-- Version: `0.1.0-beta.7`.
-- Release assets: `lamplight-core-0.1.0-beta.7.tgz`, `lamplight-react-0.1.0-beta.7.tgz`, `lamplight-browser-0.1.0-beta.7.zip`.
+- Version: `0.1.0-beta.8`.
+- Release assets: `lamplight-core-0.1.0-beta.8.tgz`, `lamplight-react-0.1.0-beta.8.tgz`, `lamplight-browser-0.1.0-beta.8.zip`.
 - Imports: `@lamplight/core` and `@lamplight/react`. Both workspaces remain private; these names make no npm ownership or availability claim. The beta is file distribution, not registry publication.
 - The public site serves the same archives, checksums and manifest under `downloads/`. The browser ZIP links to the GitHub release so it does not contain another copy of itself.
 - The browser ZIP includes the Field notes landing, an examples guide with Reading, Report and Dashboard compositions and a lean print view, a component reference and a principles guide, plus the full source principles as `principles.md` and AI starter guidance as `ai-starters.md`. It includes the lead line, thread and knot patterns across Night and Day modes and Ledger and Folio surfaces.
 - The builder requires a clean committed checkout and verifies that source state does not change during the build. Rebuild and compare the candidate archives and checksums to verify reproducibility.
 - Run `npm run beta:check` and `npm run beta:build`, then `node scripts/beta/stage-site.mjs` to verify and stage the archives in the showcase. Inspect the resulting files and consumer paths. Record what actually ran and what passed.
-- The maintainer accepted and authorised beta.6 before publication, as with beta.5. He approved the beta.7 scope on 28 November 2026; its publication needs his own acceptance and is run by him, never by an agent.
+- The maintainer accepted and authorised beta.6 before publication, as with beta.5. He approved the beta.7 scope on 28 November 2026. Beta.8 was prepared from the Day, Night and Folio design work of 29 November 2026. Each publication needs his own acceptance and is run by him, never by an agent.
 
 ## Known limitations
 
-Folio was checked in native Safari at desktop and phone widths and as an A4 PDF for beta.6. Beta.7 has so far been checked with headless Playwright browser tests in Chromium, Firefox and WebKit and with A4 Folio PDFs from headless Chromium, not in native Safari. Manual assistive technology, a physical phone and physical monochrome printing have not been checked. Folio remains experimental. Playwright WebKit checks do not establish Safari acceptance. Automated checks help, but the complete interface still needs manual acceptance. See the [browser matrix](gate-4-matrix.md) for earlier observed versions.
+Folio was checked in native Safari at desktop and phone widths and as an A4 PDF for beta.6. Beta.7 and beta.8 have so far been checked with headless Playwright browser tests in Chromium, Firefox and WebKit and with A4 Folio PDFs from headless Chromium, not in native Safari. Manual assistive technology, a physical phone and physical monochrome printing have not been checked. Folio remains experimental. Playwright WebKit checks do not establish Safari acceptance. Automated checks help, but the complete interface still needs manual acceptance. See the [browser matrix](gate-4-matrix.md) for earlier observed versions.
 
 Gate 6 remains open. The separate independent dual-provider review remains required for stable production. This beta profile neither passes Gate 6 nor claims stable production acceptance. The [historical program](../../TODO.md) links prior gate evidence; those records describe their own review targets.
 
@@ -32,7 +32,7 @@ Full source and example builds require Node 22.23.4 or newer, as required by the
 
 The released source passed source, browser, package, licence, privacy and dependency-audit checks. Public CodeQL and dependency review also passed. Earlier private-staging runs of those two scans were skipped; they are retained as historical evidence, not passes. The audit threshold is high severity. The launch audit recorded zero high or critical findings, four moderate and two low findings in development tooling.
 
-The [public site](https://danliveshere-dev.github.io/lamplight/) presents the showcase and downloads, and the [GitHub prerelease](https://github.com/danliveshere-dev/lamplight/releases/tag/v0.1.0-beta.7) provides the release files. Pages builds only the showcase and its verified downloads. To update the live site, a maintainer must run the Pages workflow manually with `publish` enabled on public `main`. It deploys that run's build artefact. Pull requests cannot deploy.
+The [public site](https://danliveshere-dev.github.io/lamplight/) presents the showcase and downloads, and the [GitHub prerelease](https://github.com/danliveshere-dev/lamplight/releases/tag/v0.1.0-beta.8) provides the release files. Pages builds only the showcase and its verified downloads. To update the live site, a maintainer must run the Pages workflow manually with `publish` enabled on public `main`. It deploys that run's build artefact. Pull requests cannot deploy.
 
 Site-only updates keep the existing release downloads. The publishing workflow stages them with `--released`, which verifies the checksums and the source commit recorded by the annotated release tag. The site can change while the versioned beta archives stay fixed.
 

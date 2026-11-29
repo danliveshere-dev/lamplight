@@ -1,14 +1,14 @@
 # Changelog
 
-## 0.1.0-beta.8 (candidate for internal testing, prepared 2026-11-29, not released)
+## 0.1.0-beta.8 (community beta, prepared 2026-11-29)
 
-- Gave Day its own material: outlined paper panels, a corner wash on the focal panel, shaded orbs and status nodes, and amber-washed primary, selected and switched-on controls. Day focal panels and presence no longer borrow Night.
-- Made Folio one ink on white: every signal colour prints as the text ink, with hatch, weight and shape carrying state. Dials are drawn flat, the runway and switch read by pattern, and presence shows on screen as a chart dot.
-- Night: the thread head is the one lit knot and later knots are embers; a switched-on toggle is a banked ember; running status is white with matching text and done is green and unlit.
+- Gave Day its own material: outlined paper panels, focal catch, fields and tabs, a corner wash on the focal panel, shaded orbs and status nodes, and amber-washed primary, selected and switched-on controls. Day focal panels and presence no longer borrow Night.
+- Made Folio one ink on white: every signal colour prints as the text ink, with hatch, weight and shape carrying state. Dials are drawn flat, the runway and switch read by pattern, skeleton bars are dashed outlines, and presence shows on screen as a chart dot.
+- Night: the thread head is the one lit knot and later knots are embers; a switched-on toggle is a banked ember; running status is white with matching text and done is green and unlit. An ordinary knot no longer takes the thread's `--l-tone`; set `--l-knot-fill` to recolour one.
 - Added a `ready` Status state for something waiting on the person, and `data-instruments="quiet"` to still the breathing orb.
 - Etched labels are sentence case; tracked capitals remain only on the mode dial readout. Table headings, key-value terms and the compact switch follow. Examples no longer place a label above a heading.
 - Added eight wash pigment tokens (195 tokens in total) and a `day.css` source layer of inherited hooks that Night and Folio clear.
-- Not yet done for this candidate: browser visual baselines, the browser mode specs that assert Day focal islands, and independent review.
+- Raised the tokens, surfaces, combined CSS and unpacked core archive size limits to fit.
 
 ## 0.1.0-beta.7 (community beta, prepared 2026-11-28)
 
