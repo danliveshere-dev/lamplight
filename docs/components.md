@@ -44,8 +44,8 @@ The rule and dots carry no ARIA meaning. Pair meaningful state with a visible
 word or shape, as in “Live” above, and use native or ARIA semantics when the
 content needs them. For a custom tone, set `--l-tone` on the marked element to a remapped Lamplight
 semantic token such as `var(--lamp-accent)`, rather than a raw Night colour.
-The tone colours the Lead line and the thread rule and head. Live knots are phosphor and ordinary
-knots are embers whatever the tone; set `--l-knot-fill` on one to recolour it.
+The tone colours the Lead line and, on a Thread that is not live, the rule and head. A live Thread
+and live knots are phosphor, and ordinary knots are embers whatever the tone; set `--l-knot-fill` on one to recolour it.
 Night uses a soft halo; Day is quieter without a halo, Ledger removes the
 halo, and Folio and print use plain text-coloured rules and dots even when a
 custom tone is set. The Lead line's internal, partial-width rule is distinct

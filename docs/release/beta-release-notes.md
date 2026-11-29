@@ -43,7 +43,8 @@ version.
 5. If you used an etched label as a kicker above a heading, remove it or turn it into body text.
 6. Open one Folio page: state now reads by fill, hatch and outline rather than colour.
 7. If you recoloured an ordinary thread knot through `--l-tone`, set `--l-knot-fill` on it instead.
-   The Lead line, thread rule and head still follow `--l-tone`; live knots are always phosphor.
+   The Lead line, and the rule and head of a Thread that is not live, still follow `--l-tone`; a live
+   Thread and live knots are always phosphor.
 
 ## Moving from beta.6
 
