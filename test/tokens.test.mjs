@@ -8,20 +8,20 @@ const document = loadTokenDocument();
 const generatedCss = readFileSync(new URL('../packages/core/generated/tokens.css', import.meta.url), 'utf8');
 const componentsCss = readFileSync(new URL('../packages/core/src/components.css', import.meta.url), 'utf8');
 
-test('DTCG 2025.10 document accounts for all 187 tokens by tier', () => {
+test('DTCG 2025.10 document accounts for all 195 tokens by tier', () => {
   const { entries } = validateTokenDocument(document);
   const counts = Object.fromEntries(['primitive', 'semantic', 'component'].map((group) => [
     group, entries.filter((entry) => entry.group === group).length,
   ]));
-  assert.deepEqual(counts, { primitive: 33, semantic: 118, component: 36 });
-  assert.equal(entries.length, 187);
+  assert.deepEqual(counts, { primitive: 41, semantic: 118, component: 36 });
+  assert.equal(entries.length, 195);
 });
 
 test('generated CSS is deterministic and has not drifted', () => {
   assert.equal(generatedCss, formatTokenCss(document));
   const properties = [...generatedCss.matchAll(/(--lamp-[a-z0-9-]+)\s*:/g)].map((match) => match[1]);
-  assert.equal(properties.length, 187);
-  assert.equal(new Set(properties).size, 187);
+  assert.equal(properties.length, 195);
+  assert.equal(new Set(properties).size, 195);
 });
 
 test('aliases remain aliases instead of being flattened to raw values', () => {

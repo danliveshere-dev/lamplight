@@ -112,7 +112,7 @@ Use generous spacing for reading and aligned, grouped rows for comparison. The s
 
 ## Elevation & Depth
 
-Night can use subtle sheen, inner edges and light to suggest depth; Day relies on paper tone and rules. Ledger favours alignment and rules. Folio uses type and rule weight on plain paper, with square corners on boxes, round circles and one ink; it prints on plain white. On screen its focal panel is a proof box, a ruled box with a solid offset shadow, and it prints as a heavy rule. Motion needs a reason, respects reduced-motion preferences and is absent from Folio.
+Night can use subtle sheen, inner edges and light to suggest depth; Day is ink and graphite line on paper, with colour shaded in (a wash) where Night would glow, so its focal panel, presence and controls stay on paper instead of borrowing Night. Ledger favours alignment and rules. Folio uses type and rule weight on plain paper, with square corners on boxes, round circles and one ink; it prints on plain white. On screen its focal panel is a proof box, a ruled box with a solid offset shadow, and it prints as a heavy rule. Motion needs a reason, respects reduced-motion preferences and is absent from Folio.
 
 ## Shapes
 

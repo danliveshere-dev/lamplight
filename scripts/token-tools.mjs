@@ -3,7 +3,7 @@ import * as csstree from 'css-tree';
 
 export const TOKEN_DOCUMENT = new URL('../tokens/lamplight.tokens.json', import.meta.url);
 export const GROUPS = ['primitive', 'semantic', 'component'];
-export const EXPECTED_TOKEN_COUNT = 187;
+export const EXPECTED_TOKEN_COUNT = 195;
 const ALLOWED_TYPES = new Set([
   'color', 'dimension', 'duration', 'cubicBezier', 'fontFamily', 'fontWeight', 'number', 'string',
 ]);
@@ -334,7 +334,8 @@ export function formatModesCss(document) {
   const within = root => islands.map(selector => `${root} ${selector}`);
   const boundary = ':is(.l-room, html.l-document)';
   const day = declarations(true), night = declarations(false);
-  const nightCarriers = ['[data-mode="night"]', ...within(':where([data-mode="day"]:not([data-surface="folio"]))')];
+  // Day has its own way to mark the one lit thing (a wash), so focal panels and presence no longer borrow Night.
+  const nightCarriers = ['[data-mode="night"]'];
   const dayCarriers = ['[data-mode="day"]', '[data-surface="folio"]', ':where([data-surface="folio"]) [data-mode]', ...within(':where([data-surface="folio"])')];
   const printRoot = boundary;
   return [

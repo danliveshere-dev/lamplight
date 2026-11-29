@@ -26,10 +26,10 @@ test('the night block restores the same properties', () => {
   assert.match(nightBlock, /--lamp-success: var\(--lamp-moss\);/);
 });
 
-test('focal catches inherit Day while focal panels and presence retain their own treatment', () => {
+test('Day keeps its focal panel, presence and focal catch on paper instead of borrowing Night', () => {
   const css = formatModesCss(loadTokenDocument());
-  assert.match(css, /:where\(\[data-mode="day"\]:not\(\[data-surface="folio"\]\)\) \.l-panel\[data-depth="focal"\]/);
-  assert.match(css, /:where\(\[data-mode="day"\]:not\(\[data-surface="folio"\]\)\) \.l-presence/);
+  assert.doesNotMatch(css, /:where\(\[data-mode="day"\]:not\(\[data-surface="folio"\]\)\) \.l-panel\[data-depth="focal"\]/);
+  assert.doesNotMatch(css, /:where\(\[data-mode="day"\]:not\(\[data-surface="folio"\]\)\) \.l-presence/);
   assert.doesNotMatch(css, /:where\(\[data-mode="day"\]:not\(\[data-surface="folio"\]\)\) \.l-focal-catch/);
   assert.match(css, /--l-focal-light-strength: 0;/);
 });

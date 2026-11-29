@@ -23,7 +23,7 @@ export interface FocalCatchProps extends React.HTMLAttributes<HTMLElement> {
 export declare function FocalCatch(props: FocalCatchProps): React.ReactElement;
 
 export interface ToggleProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
-  /** The engraved caps label sitting beside the track. */
+  /** The quiet mono label sitting beside the track. */
   label?: React.ReactNode;
   className?: string;
 }
@@ -121,8 +121,8 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
 export declare function Textarea(props: TextareaProps): React.ReactElement;
 
 export interface StatusProps extends React.HTMLAttributes<HTMLSpanElement> {
-  /** Truthful lifecycle state. Loading is polite and busy; settled and error announce without inventing progress. */
-  state?: 'loading' | 'settled' | 'error';
+  /** Truthful lifecycle state. Loading is polite and busy; ready is waiting on the person; settled and error announce without inventing progress. */
+  state?: 'loading' | 'ready' | 'settled' | 'error';
   children?: React.ReactNode;
 }
 /** A polite live region for truthful liveness and outcomes. Copy carries meaning; the lit node only supports it. */
@@ -167,7 +167,7 @@ export interface KeyValueProps {
   items?: KeyValueItem[];
   className?: string;
 }
-/** A definition list for facts about one thing. Terms are etched mono caps; values carry the reading. */
+/** A definition list for facts about one thing. Terms are quiet mono labels; values carry the reading. */
 export declare function KeyValue(props: KeyValueProps): React.ReactElement;
 
 export interface DialProps {

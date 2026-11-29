@@ -596,6 +596,142 @@
           "property": "--lamp-ink-hearth"
         }
       }
+    },
+    "wash-pale": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9921568627450981,
+          0.9647058823529412,
+          0.9019607843137255
+        ],
+        "alpha": 1
+      },
+      "$extensions": {
+        "org.lamplight.css": {
+          "property": "--lamp-wash-pale"
+        }
+      }
+    },
+    "wash-amber-light": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9372549019607843,
+          0.7607843137254902,
+          0.48627450980392156
+        ],
+        "alpha": 1
+      },
+      "$extensions": {
+        "org.lamplight.css": {
+          "property": "--lamp-wash-amber-light"
+        }
+      }
+    },
+    "wash-amber": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8784313725490196,
+          0.6274509803921569,
+          0.3058823529411765
+        ],
+        "alpha": 1
+      },
+      "$extensions": {
+        "org.lamplight.css": {
+          "property": "--lamp-wash-amber"
+        }
+      }
+    },
+    "wash-amber-rim": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9019607843137255,
+          0.6784313725490196,
+          0.3843137254901961
+        ],
+        "alpha": 1
+      },
+      "$extensions": {
+        "org.lamplight.css": {
+          "property": "--lamp-wash-amber-rim"
+        }
+      }
+    },
+    "wash-ember-pale": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.984313725490196,
+          0.9019607843137255,
+          0.8235294117647058
+        ],
+        "alpha": 1
+      },
+      "$extensions": {
+        "org.lamplight.css": {
+          "property": "--lamp-wash-ember-pale"
+        }
+      }
+    },
+    "wash-ember-light": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8784313725490196,
+          0.5490196078431373,
+          0.2901960784313726
+        ],
+        "alpha": 1
+      },
+      "$extensions": {
+        "org.lamplight.css": {
+          "property": "--lamp-wash-ember-light"
+        }
+      }
+    },
+    "wash-ember": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7254901960784313,
+          0.3843137254901961,
+          0.10196078431372549
+        ],
+        "alpha": 1
+      },
+      "$extensions": {
+        "org.lamplight.css": {
+          "property": "--lamp-wash-ember"
+        }
+      }
+    },
+    "wash-ember-rim": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.788235294117647,
+          0.4627450980392157,
+          0.19607843137254902
+        ],
+        "alpha": 1
+      },
+      "$extensions": {
+        "org.lamplight.css": {
+          "property": "--lamp-wash-ember-rim"
+        }
+      }
     }
   },
   "semantic": {
@@ -791,7 +927,7 @@
           "syntax": "<color>"
         },
         "org.lamplight.modes": {
-          "day": "rgba(251, 247, 238, 0.92)"
+          "day": "rgba(255, 253, 248, 1)"
         }
       }
     },
@@ -987,7 +1123,7 @@
           "syntax": "<image>"
         },
         "org.lamplight.modes": {
-          "day": "linear-gradient(180deg, #fffdf8, #f2e7d1)"
+          "day": "linear-gradient(180deg, #fffdf8, #fffdf8)"
         }
       }
     },
@@ -1000,7 +1136,7 @@
           "syntax": "<shadow>"
         },
         "org.lamplight.modes": {
-          "day": "inset 0 1px 0 rgba(255, 253, 248, 0.9), 0 1px 2px rgba(20, 17, 24, 0.16)"
+          "day": "inset 0 0 0 1px rgba(20, 17, 24, 0.6)"
         }
       }
     },
@@ -1013,7 +1149,7 @@
           "syntax": "<shadow>"
         },
         "org.lamplight.modes": {
-          "day": "inset 0 1px 3px rgba(20, 17, 24, 0.18), inset 0 -1px 0 rgba(255, 253, 248, 0.6)"
+          "day": "inset 0 0 0 1px rgba(20, 17, 24, 0.5)"
         }
       }
     },
@@ -1116,7 +1252,7 @@
           "syntax": "<image>"
         },
         "org.lamplight.modes": {
-          "day": "linear-gradient(transparent, transparent)"
+          "day": "radial-gradient(circle at 100% 0%, rgba(224, 160, 78, 0.34), rgba(224, 160, 78, 0.13) 24%, rgba(224, 160, 78, 0) 46%)"
         }
       }
     },

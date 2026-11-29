@@ -25,6 +25,57 @@
     --lamp-btn-radius: 0;
     --lamp-card-radius: 0;
     --lamp-chapter-dot-halo: none;
+    /* One ink. Every signal colour is the text ink; pattern, weight and shape carry the difference. */
+    --lamp-tallow: var(--lamp-text);
+    --lamp-ink-tallow: var(--lamp-text);
+    --lamp-brass: var(--lamp-text);
+    --lamp-ink-brass: var(--lamp-text);
+    --lamp-umber: var(--lamp-text);
+    --lamp-ink-umber: var(--lamp-text);
+    --lamp-dusk: var(--lamp-text);
+    --lamp-ink-dusk: var(--lamp-text);
+    --lamp-phosphor: var(--lamp-text);
+    --lamp-ink-phosphor: var(--lamp-text);
+    --lamp-moss: var(--lamp-text);
+    --lamp-ink-moss: var(--lamp-text);
+    --lamp-ember: var(--lamp-text);
+    --lamp-ink-ember: var(--lamp-text);
+    --lamp-hearth: var(--lamp-text);
+    --lamp-ink-hearth: var(--lamp-text);
+    --lamp-text-secondary: var(--lamp-text);
+    --lamp-text-muted: var(--lamp-text);
+    --lamp-accent: var(--lamp-text);
+    --lamp-info: var(--lamp-text);
+    --lamp-success: var(--lamp-text);
+    --lamp-caution: var(--lamp-text);
+    --lamp-danger: var(--lamp-text);
+    --lamp-runway-ample: var(--lamp-text);
+    --lamp-runway-near: var(--lamp-text);
+    --lamp-runway-now: var(--lamp-text);
+    --lamp-wire-warm: var(--lamp-text);
+    --lamp-wire-live: var(--lamp-text);
+    --lamp-wire-ember: var(--lamp-text);
+    --lamp-gauge-quiet: var(--lamp-text);
+    --lamp-gauge-warming: var(--lamp-text);
+    --lamp-gauge-attention: var(--lamp-text);
+    --lamp-gauge-needle-live: var(--lamp-text);
+    --lamp-running-node: var(--lamp-text);
+    --lamp-presence-orb: var(--lamp-text);
+    --lamp-presence-attention: var(--lamp-text);
+    --lamp-annot-ink: var(--lamp-text);
+    --lamp-annot-rule: var(--lamp-text);
+    --lamp-tab-wire: var(--lamp-text);
+    --lamp-dial-tick: var(--lamp-text);
+    --lamp-disclosure-mark: var(--lamp-text);
+    --lamp-crumb-wire: var(--lamp-text);
+    --lamp-header-rule: var(--lamp-text);
+    --lamp-row-rule: var(--lamp-text);
+    --lamp-glass-hairline: var(--lamp-text);
+    --lamp-focal-catch-rest: var(--lamp-text);
+    --lamp-focal-catch-active: var(--lamp-text);
+    --lamp-focal-catch-attention: var(--lamp-text);
+    --lamp-focal-catch-settled: var(--lamp-text);
+    --l-hatch: repeating-linear-gradient(45deg, var(--lamp-text) 0, var(--lamp-text) 1px, transparent 1px, transparent 4px);
   }
 
   & {
@@ -51,6 +102,39 @@
   & .l-chip[data-state="live"]::before { content: "● "; white-space: pre; }
   & .l-chip[data-state="attention"]::before { content: "▲ "; white-space: pre; }
   & :is(.l-presence, .l-orb, .l-toast) { display: none; }
+
+  /* State without colour: filled is running, hatched is waiting on the person, hollow is done. */
+  & .l-status { color: var(--lamp-text); }
+  & .l-status::before { width: .7rem; height: .7rem; box-sizing: border-box; background: var(--lamp-text); box-shadow: none; }
+  & .l-status[data-state="ready"] { font-weight: var(--lamp-weight-semibold); }
+  & .l-status[data-state="ready"]::before { border: 1px solid var(--lamp-text); background: var(--l-hatch); }
+  & .l-status[data-state="settled"]::before { border: 1.5px solid var(--lamp-text); background: none; }
+  & .l-chip { color: var(--lamp-text); }
+
+  /* Instruments are drawn, not lit: a ruled face, ink hands, heavier ticks for the reading. */
+  & .l-dial { background: none; box-shadow: 0 0 0 1px var(--lamp-text); }
+  & .l-dial :is(.l-hand, .l-hub) { background: var(--lamp-text); box-shadow: none; }
+  & .l-dial .l-tick { box-shadow: none; opacity: 1; }
+  & .l-dial .l-tick[data-on] { left: calc(50% - 1.5px); width: 3px; }
+  & .l-dial[data-form="arc"] .l-trail { background: conic-gradient(from -90deg, var(--lamp-text) 0 calc(var(--l-dial-p) * .5turn), transparent 0), var(--l-hatch); filter: none; }
+  & .l-dial[data-form="round"] .l-trail { filter: none; }
+
+  /* The runway reads by pattern: hollow has time, hatched is near, filled is now. */
+  & .l-runway { color: var(--lamp-text); }
+  & .l-runway .l-flame { width: .7rem; height: .7rem; box-sizing: border-box; border: 1.5px solid var(--lamp-text); background: none; box-shadow: none; }
+  & .l-runway[data-nearness="near"] .l-flame { border-width: 1px; background: var(--l-hatch); }
+  & .l-runway[data-nearness="now"] .l-flame { background: var(--lamp-text); }
+  & .l-runway .l-track { height: 6px; box-sizing: border-box; border: 1px solid var(--lamp-text); background: none; }
+  & .l-runway .l-oil { border-inline-end: 1px solid var(--lamp-text); background: var(--l-hatch); box-shadow: none; }
+  & .l-runway[data-nearness="now"] .l-oil { background: var(--lamp-text); }
+  & .l-runway[data-nearness="now"] b { font-weight: 700; }
+
+  /* The switch is a ruled box: hatched when on, with a square ink knob. */
+  & .l-toggle .l-toggle-track { box-sizing: border-box; border: 1px solid var(--lamp-text); }
+  & .l-toggle input:checked + .l-toggle-track { background: var(--l-hatch); }
+  & .l-toggle .l-toggle-track::after { top: -1px; left: -1px; width: 1.55rem; height: 1.55rem; box-sizing: border-box; border: 1px solid var(--lamp-text); border-radius: 0; background: var(--l-folio-sheet, white); box-shadow: none; transform: none; }
+  & .l-toggle input:checked + .l-toggle-track::after { left: auto; right: -1px; background: var(--lamp-text); transform: none; }
+  & .l-knot::before { background: var(--lamp-text); }
   & .l-table-wrap { overflow-x: visible; }
   & .l-table { font-variant-numeric: tabular-nums; }
   & .l-table thead { display: table-header-group; }
@@ -123,7 +207,7 @@
   @media screen {
     & {
       --l-folio-ink: var(--lamp-text);
-      --l-folio-sheet: var(--lamp-paper-white);
+      --l-folio-sheet: white;
       --l-folio-offset: 4px;
       background: var(--l-folio-sheet);
     }
@@ -131,13 +215,20 @@
     &,
     & [data-mode],
     & .l-panel[data-depth="focal"],
-    & .l-focal-catch { --lamp-surface-page: var(--lamp-paper-white); }
+    & .l-focal-catch { --lamp-surface-page: var(--l-folio-sheet); }
     & :is(.l-menu .l-menu-sheet, .l-sheet, .l-app-nav) { border-color: var(--l-folio-ink); background: var(--l-folio-sheet); box-shadow: none; }
     & .l-btn[data-kind="primary"] { background: var(--l-folio-ink); color: var(--l-folio-sheet); }
     & .l-app-nav [aria-current="page"] .l-app-nav-icon { border-color: var(--l-folio-ink); background: var(--l-folio-ink); box-shadow: none; color: var(--l-folio-sheet); }
     & ::selection { background: var(--l-folio-ink); color: var(--l-folio-sheet); }
     & a:not([class]) { text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
     & a:not([class]):hover { text-decoration-thickness: 2px; }
+
+    /* On screen Folio is also a quiet place to work, so presence shows as a chart dot:
+       filled while live, hatched when it is waiting on the person. Print still leaves it out. */
+    & :is(.l-presence, .l-orb) { display: block; }
+    & .l-orb { width: 1.5rem; height: 1.5rem; box-sizing: border-box; background: var(--l-folio-ink); box-shadow: none; }
+    & .l-orb::after { display: none; }
+    & .l-orb[data-state="attention"] { border: 1px solid var(--l-folio-ink); background: var(--l-hatch); }
 
     /* The proof box: the one raised thing on the sheet, a ruled box with a solid offset shadow. */
     & .l-panel[data-depth="focal"] {

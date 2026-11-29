@@ -14,7 +14,7 @@
 export const simple = [
   {
     name: 'Etched', group: 'Foundations', tag: 'p', cls: 'l-etched',
-    doc: 'The engraved caps label. Lamplight names a region in small letter-spaced capitals rather than a heading, so the eye finds structure without another voice entering the room.',
+    doc: 'A quiet mono label in sentence case. Use it to name a region or a reading, never as a kicker above a heading. Tracked capitals remain only on the mode dial readout, which is engraved.',
     props: [],
   },
   {

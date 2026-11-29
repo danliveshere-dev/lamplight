@@ -36,6 +36,14 @@
   --lamp-ink-moss: #5a6952;
   --lamp-ink-ember: #9a5204;
   --lamp-ink-hearth: #a3474b;
+  --lamp-wash-pale: #fdf6e6;
+  --lamp-wash-amber-light: #efc27c;
+  --lamp-wash-amber: #e0a04e;
+  --lamp-wash-amber-rim: #e6ad62;
+  --lamp-wash-ember-pale: #fbe6d2;
+  --lamp-wash-ember-light: #e08c4a;
+  --lamp-wash-ember: #b9621a;
+  --lamp-wash-ember-rim: #c97632;
 
   /* SEMANTIC */
   --lamp-surface-page: var(--lamp-soot-1);

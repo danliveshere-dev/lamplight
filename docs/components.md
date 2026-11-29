@@ -305,7 +305,7 @@ as is `.l-menu-sheet`, which stays the dropdown for a Menu.
 
 ## Page furniture
 
-`.l-page-head` sets an etched eyebrow (`.l-page-head-eyebrow`) and an italic serif date
+`.l-page-head` sets a quiet mono label (`.l-page-head-eyebrow`, optional and in sentence case) and an italic serif date
 (`.l-page-head-date`, usually a `<time>`) on the first line, with the title
 (`.l-page-head-title`) beneath them in the content column.
 

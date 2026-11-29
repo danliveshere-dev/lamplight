@@ -64,17 +64,18 @@ html.l-document :focus-visible {
   font-family: var(--lamp-font-mono);
   font-size: var(--lamp-text-xs);
   font-weight: var(--lamp-weight-medium);
-  letter-spacing: var(--lamp-tracking-etched);
+  letter-spacing: .02em;
   line-height: 1.4;
-  text-transform: uppercase;
 }
+/* An instrument readout is engraved: the one place the tracked capitals stay. */
+.l-mode-dial > .l-etched { letter-spacing: var(--lamp-tracking-etched); text-transform: uppercase; }
 
 
 
 .l-panel {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--lamp-glass-hairline);
+  border: 1px solid var(--l-panel-edge, var(--lamp-glass-hairline));
   border-radius: var(--lamp-card-radius);
   background: var(--lamp-glass-bg);
   box-shadow: var(--lamp-panel-inner-edge);
@@ -143,6 +144,8 @@ html.l-document :focus-visible {
 .l-thread::before {
   inset-inline-start: calc(var(--l-thread-inset) - 3.5px);
   inset-block-start: calc(var(--l-thread-pad) + .7em - 4.5px);
+  background: var(--l-thread-head, var(--l-pattern-ink));
+  box-shadow: 0 0 var(--l-composition-blur, 10px) calc(var(--l-composition-blur, 10px) * .3) color-mix(in srgb, var(--l-thread-head, var(--l-pattern-ink)) 45%, transparent);
 }
 .l-knot { position: relative; margin: 0; padding-block: 0 var(--lamp-space-3); }
 .l-knot::before {
@@ -150,6 +153,13 @@ html.l-document :focus-visible {
   block-size: 6px;
   inset-inline-start: calc(-1.6rem - 2px);
   inset-block-start: calc(.7em - 3px);
+  background: var(--l-knot-fill, color-mix(in srgb, var(--lamp-ember) 55%, transparent));
+  box-shadow: none;
+}
+/* A live knot is a claim that something is running, so it keeps its colour and a small light. */
+.l-knot[data-state="live"]::before {
+  background: var(--l-pattern-ink);
+  box-shadow: 0 0 calc(var(--l-composition-blur, 10px) * .6) color-mix(in srgb, var(--l-pattern-ink) 45%, transparent);
 }
 .l-knot[data-kind="lead"] { font-weight: var(--lamp-weight-semibold); }
 .l-knot[data-kind="lead"]::before,
@@ -241,9 +251,9 @@ html.l-document :focus-visible {
 .l-menu-trigger:hover { color: var(--lamp-candle); }
 .l-btn:active,
 .l-menu-trigger:active { transform: translateY(1px); }
-.l-btn[data-kind="primary"] { background: var(--lamp-accent); color: var(--lamp-text-on-fill); font-weight: var(--lamp-weight-semibold); }
-.l-btn[data-kind="quiet"] { border-color: var(--lamp-glass-hairline); color: var(--lamp-text-secondary); }
-.l-btn[data-kind="ghost"] { color: var(--lamp-text-muted); }
+.l-btn[data-kind="primary"] { border-color: var(--l-btn-primary-edge, transparent); background: var(--l-btn-primary-fill, var(--lamp-accent)); box-shadow: var(--l-btn-primary-wash, none); color: var(--l-btn-primary-ink, var(--lamp-text-on-fill)); font-weight: var(--lamp-weight-semibold); }
+.l-btn[data-kind="quiet"] { border-color: var(--l-btn-quiet-edge, var(--lamp-glass-hairline)); background: var(--l-btn-quiet-fill, transparent); color: var(--l-btn-quiet-ink, var(--lamp-text-secondary)); }
+.l-btn[data-kind="ghost"] { color: var(--l-btn-ghost-ink, var(--lamp-text-muted)); text-decoration: var(--l-btn-ghost-line, none); text-underline-offset: .3em; }
 .l-btn[data-kind="danger"] { border-color: color-mix(in srgb, var(--lamp-danger) 48%, transparent); color: var(--lamp-danger); }
 .l-btn[data-kind="bezel"],
 .l-menu-trigger { background: var(--lamp-bezel-face); box-shadow: var(--lamp-bezel-edge); font-family: var(--lamp-font-mono); font-size: var(--lamp-text-sm); letter-spacing: .08em; }
@@ -336,9 +346,11 @@ html.l-document :focus-visible {
 
 .l-toggle { position: relative; display: inline-flex; min-width: 3rem; min-height: var(--lamp-size-control); align-items: center; cursor: pointer; }
 .l-toggle input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.l-toggle .l-toggle-track { position: relative; width: 3rem; height: 1.55rem; border-radius: var(--lamp-radius-full); background: var(--lamp-surface-sunken); box-shadow: var(--lamp-bezel-well); }
-.l-toggle .l-toggle-track::after { position: absolute; top: .2rem; left: .2rem; width: 1.15rem; height: 1.15rem; border-radius: var(--lamp-radius-full); background: var(--lamp-text-muted); content: ""; transition: transform var(--lamp-motion-base) var(--lamp-ease-settle), background var(--lamp-motion-base) var(--lamp-ease-out), box-shadow var(--lamp-motion-base) var(--lamp-ease-out); }
-.l-toggle input:checked + .l-toggle-track::after { background: var(--lamp-candle); box-shadow: var(--lamp-node-glow); transform: translateX(1.45rem); }
+.l-toggle .l-toggle-track { position: relative; width: 3rem; height: 1.55rem; border-radius: var(--lamp-radius-full); background: var(--lamp-surface-sunken); box-shadow: var(--l-toggle-edge, var(--lamp-bezel-well)); }
+.l-toggle input:checked + .l-toggle-track { background: var(--l-toggle-on-track, var(--lamp-surface-sunken)); }
+.l-toggle .l-toggle-track::after { position: absolute; top: .2rem; left: .2rem; width: 1.15rem; height: 1.15rem; border-radius: var(--lamp-radius-full); background: var(--l-toggle-knob, var(--lamp-text-muted)); content: ""; transition: transform var(--lamp-motion-base) var(--lamp-ease-settle), background var(--lamp-motion-base) var(--lamp-ease-out), box-shadow var(--lamp-motion-base) var(--lamp-ease-out); }
+/* On is a banked ember, not a lit lamp: a setting is not a live thing. */
+.l-toggle input:checked + .l-toggle-track::after { background: var(--l-toggle-knob-on, color-mix(in srgb, var(--lamp-ember) 62%, var(--lamp-surface-sunken))); box-shadow: var(--l-toggle-knob-on-wash, none); transform: translateX(1.45rem); }
 .l-toggle input:focus-visible + .l-toggle-track { outline: var(--lamp-focus-ring); outline-offset: var(--lamp-focus-offset); }
 
 .l-segmented {
@@ -347,11 +359,11 @@ html.l-document :focus-visible {
   gap: var(--lamp-space-1);
   border-radius: var(--lamp-radius-lg);
   padding: var(--lamp-space-1);
-  background: var(--lamp-surface-sunken);
-  box-shadow: var(--lamp-bezel-well);
+  background: var(--l-seg-fill, var(--lamp-surface-sunken));
+  box-shadow: var(--l-seg-edge, var(--lamp-bezel-well));
 }
-.l-segmented button { min-width: 4.5rem; color: var(--lamp-text-muted); }
-.l-segmented button[aria-pressed="true"] { background: var(--lamp-bezel-face); box-shadow: var(--lamp-bezel-edge); color: var(--lamp-candle); }
+.l-segmented button { min-width: 4.5rem; color: var(--l-seg-ink, var(--lamp-text-muted)); }
+.l-segmented button[aria-pressed="true"] { background: var(--l-seg-on-fill, var(--lamp-bezel-face)); box-shadow: var(--l-seg-on-edge, var(--lamp-bezel-edge)); color: var(--l-seg-on-ink, var(--lamp-candle)); }
 
 .l-segmented[data-size="compact"] {
   gap: calc(var(--lamp-space-1) / 2);
@@ -365,8 +377,7 @@ html.l-document :focus-visible {
   padding: 0 var(--lamp-space-3);
   font-family: var(--lamp-font-mono);
   font-size: calc(var(--lamp-text-xs) * .9);
-  letter-spacing: calc(var(--lamp-tracking-etched) * .75);
-  text-transform: uppercase;
+  letter-spacing: .02em;
 }
 
 /* Narrative chapters share their header offset with their scroll targets. */
@@ -583,17 +594,23 @@ html.l-document :focus-visible {
 
 .l-table-wrap { overflow-x: auto; }
 .l-table { width: 100%; border-collapse: collapse; font-family: var(--lamp-font-mono); font-size: var(--lamp-text-sm); font-variant-numeric: tabular-nums; }
-.l-table th { border-bottom: 1px solid var(--lamp-header-rule); padding: var(--lamp-space-3); color: var(--lamp-text-muted); font-size: var(--lamp-text-xs); letter-spacing: .12em; text-align: left; text-transform: uppercase; }
+.l-table th { border-bottom: 1px solid var(--lamp-header-rule); padding: var(--lamp-space-3); color: var(--lamp-text-muted); font-size: var(--lamp-text-xs); letter-spacing: .02em; text-align: left; }
 .l-table td { height: var(--lamp-row-height); border-bottom: 1px solid var(--lamp-row-rule); padding: var(--lamp-space-3); color: var(--lamp-text-secondary); }
 .l-table .is-live { color: var(--lamp-phosphor); }
 
-.l-chip { display: inline-flex; min-height: 1.75rem; align-items: center; border: 1px solid var(--lamp-glass-hairline); border-radius: var(--lamp-radius-full); padding: 0 var(--lamp-space-3); color: var(--lamp-text-secondary); font-family: var(--lamp-font-mono); font-size: var(--lamp-text-xs); }
-.l-chip[data-state="live"] { border-color: color-mix(in srgb, var(--lamp-phosphor) 48%, transparent); color: var(--lamp-phosphor); }
-.l-chip[data-state="attention"] { border-color: color-mix(in srgb, var(--lamp-ember) 48%, transparent); color: var(--lamp-ember); }
+.l-chip { display: inline-flex; min-height: 1.75rem; align-items: center; border: 1px solid var(--l-chip-edge, var(--lamp-glass-hairline)); background: var(--l-chip-fill, transparent); border-radius: var(--lamp-radius-full); padding: 0 var(--lamp-space-3); color: var(--lamp-text-secondary); font-family: var(--lamp-font-mono); font-size: var(--lamp-text-xs); }
+.l-chip[data-state="live"] { border-color: color-mix(in srgb, var(--lamp-phosphor) var(--l-chip-edge-strength, 48%), transparent); background: var(--l-chip-fill-live, transparent); color: var(--lamp-phosphor); }
+.l-chip[data-state="attention"] { border-color: color-mix(in srgb, var(--lamp-ember) var(--l-chip-edge-strength, 48%), transparent); background: var(--l-chip-fill-attention, transparent); color: var(--lamp-ember); }
 
 .l-status { display: inline-flex; gap: var(--lamp-space-2); align-items: center; color: var(--lamp-text-secondary); font-family: var(--lamp-font-mono); font-size: var(--lamp-text-xs); }
-.l-status::before { width: .48rem; height: .48rem; border-radius: var(--lamp-radius-full); background: var(--lamp-running-node); box-shadow: var(--lamp-wire-live-halo); content: ""; }
-.l-status[data-state="settled"]::before { background: var(--lamp-success); box-shadow: none; }
+/* Running is the lit thing, so it is white and its words match. Ready takes a colour; done is green and unlit. */
+.l-status { --l-status-glow: 0 0 var(--l-composition-blur, 10px) color-mix(in srgb, var(--lamp-candle) 55%, transparent); }
+.l-status:is(:not([data-state]), [data-state="loading"]) { color: var(--lamp-text); }
+.l-status::before { flex: none; width: var(--l-status-node-size, .48rem); height: var(--l-status-node-size, .48rem); border-radius: var(--lamp-radius-full); background: var(--l-status-node, var(--lamp-candle)); box-shadow: var(--l-status-node-wash, var(--l-status-glow)); content: ""; }
+.l-status[data-state="ready"] { color: var(--lamp-caution); }
+.l-status[data-state="ready"]::before { background: var(--l-status-node-ready, var(--lamp-caution)); box-shadow: var(--l-status-node-ready-wash, 0 0 var(--l-composition-blur, 10px) color-mix(in srgb, var(--lamp-caution) 55%, transparent)); }
+.l-status[data-state="settled"] { color: var(--lamp-success); }
+.l-status[data-state="settled"]::before { background: var(--l-status-node-settled, var(--lamp-success)); box-shadow: none; }
 .l-status[data-state="error"]::before { background: var(--lamp-danger); box-shadow: none; }
 
 .l-note { border-left: 1px solid var(--lamp-annot-rule); padding-left: var(--lamp-space-4); color: var(--lamp-annot-ink); font-family: var(--lamp-font-serif); font-style: italic; }
@@ -601,7 +618,7 @@ html.l-document kbd,
 .l-room kbd { border: 1px solid var(--lamp-glass-hairline); border-radius: var(--lamp-radius-xs); padding: .12rem .36rem; background: var(--lamp-kbd-face); color: var(--lamp-text-secondary); box-shadow: var(--lamp-bezel-edge); font-family: var(--lamp-font-mono); font-size: var(--lamp-text-xs); }
 
 .l-kv { display: grid; grid-template-columns: minmax(7rem, auto) 1fr; gap: var(--lamp-space-2) var(--lamp-space-5); margin: 0; }
-.l-kv dt { color: var(--lamp-text-muted); font-family: var(--lamp-font-mono); font-size: var(--lamp-text-xs); letter-spacing: .08em; text-transform: uppercase; }
+.l-kv dt { color: var(--lamp-text-muted); font-family: var(--lamp-font-mono); font-size: var(--lamp-text-xs); letter-spacing: .02em; }
 .l-kv dd { margin: 0; color: var(--lamp-text-secondary); }
 
 .l-skeleton { display: grid; gap: var(--lamp-space-3); }
@@ -753,13 +770,15 @@ html.l-document kbd,
 .l-runway b { color: var(--runway-colour, var(--lamp-phosphor)); font-family: var(--lamp-font-mono); font-size: var(--lamp-text-xs); font-weight: var(--lamp-weight-medium); }
 
 .l-presence { position: relative; min-height: 10rem; }
-.l-orb { position: absolute; top: 50%; left: 50%; width: 1.1rem; height: 1.1rem; border-radius: var(--lamp-radius-full); background: var(--lamp-presence-orb); box-shadow: var(--lamp-node-glow); transform: translate(-50%, -50%); animation: l-breathe var(--lamp-motion-breath) var(--lamp-ease-in-out) infinite; }
-.l-orb::after { position: absolute; inset: -2.3rem; border-radius: inherit; background: radial-gradient(circle, color-mix(in srgb, var(--lamp-candle) 22%, transparent), transparent 68%); content: ""; }
+.l-orb { position: absolute; top: 50%; left: 50%; width: var(--l-orb-size, 1.1rem); height: var(--l-orb-size, 1.1rem); border-radius: var(--lamp-radius-full); background: var(--l-orb-fill, var(--lamp-presence-orb)); box-shadow: var(--l-orb-glow, var(--lamp-node-glow)); transform: translate(-50%, -50%); animation: l-breathe var(--lamp-motion-breath) var(--lamp-ease-in-out) infinite; }
+.l-orb::after { position: absolute; inset: var(--l-orb-halo-inset, -2.3rem); border-radius: inherit; background: var(--l-orb-halo, radial-gradient(circle, color-mix(in srgb, var(--lamp-candle) 22%, transparent), transparent 68%)); content: ""; }
 /* A presence with something waiting on you: ember body, ember halo, same breath.
    Attention is a change of light, not a change of behaviour - nothing here
    pulses, flashes or speeds up to be noticed. */
-.l-orb[data-state="attention"] { background: var(--lamp-presence-attention); box-shadow: var(--lamp-node-glow-attention); }
-.l-orb[data-state="attention"]::after { background: radial-gradient(circle, color-mix(in srgb, var(--lamp-ember) 22%, transparent), transparent 68%); }
+.l-orb[data-state="attention"] { background: var(--l-orb-fill-attention, var(--lamp-presence-attention)); box-shadow: var(--l-orb-glow, var(--lamp-node-glow-attention)); }
+.l-orb[data-state="attention"]::after { background: var(--l-orb-halo-attention, radial-gradient(circle, color-mix(in srgb, var(--lamp-ember) 22%, transparent), transparent 68%)); }
+/* Quiet instruments: the person can still the one thing that breathes. */
+[data-instruments="quiet"] .l-orb { animation: none; opacity: 1; }
 
 /* Focal Catch composes one presence source with one foreground subject. The
    local source coordinates drive both the orb and the light caught by the

@@ -16,7 +16,7 @@ export const compoundGroups = {
 };
 
 export const examples = {
-  Etched: `<Etched>Reading room · one decision</Etched>`,
+  Etched: `<Etched>Reading room, one decision</Etched>`,
 
   LeadLine: `<LeadLine className="l-etched">Reading room · evidence</LeadLine>`,
 
@@ -36,7 +36,6 @@ export const examples = {
 <Wire voice="attention" />`,
 
   Room: `<Room style={{ padding: '2rem' }}>
-  <Etched>Lamplight · reading room</Etched>
   <Panel depth="focal" sheen>
     <h4>One answer is waiting.</h4>
   </Panel>
@@ -48,7 +47,6 @@ export const examples = {
 </FocalCatch>`,
 
   Panel: `<Panel depth="focal" sheen>
-  <Etched>When you're ready</Etched>
   <h4>One answer is waiting.</h4>
   <p>Or it can wait. Nothing here is overdue.</p>
 </Panel>`,
@@ -70,6 +68,7 @@ export const examples = {
 <Chip state="attention">needs you</Chip>`,
 
   Status: `<Status state="loading">Looking for it</Status>
+<Status state="ready">Ready for you</Status>
 <Status state="settled">Landed in the notebook</Status>`,
 
   Actions: `<Actions>
@@ -104,7 +103,6 @@ export const examples = {
   Textarea: `<Textarea id="passage" placeholder="What is worth carrying forward?" />`,
 
   Ask: `<Ask>
-  <Etched>Reading room · decidable ask</Etched>
   <h3>Does this belong in the room?</h3>
   <p>The question carries its own small verb set.</p>
   <Actions>
