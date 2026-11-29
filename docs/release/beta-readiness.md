@@ -23,7 +23,7 @@ The package build omits implementation comments from distributed component CSS w
 them in the editable source. Package QA keeps size limits for each layer, the combined CSS and
 the archives so that accidental growth is caught. When a deliberate change outgrows a limit, raise
 it in the same change and say why; it is not a separate decision. Beta.6 raised the surfaces
-limit to 13 KiB and the combined CSS to 74 KiB raw and 12.5 KiB gzip for the on-screen Folio. Beta.7 raised the components limit to 56 KiB raw and 10 KiB gzip for the eight new components and two dial forms, the surfaces limit to 16 KiB raw and 2.5 KiB gzip for the opaque Folio sheet, round circles and flat buttons, and the combined CSS to 92 KiB raw and 15.5 KiB gzip to match.
+limit to 13 KiB and the combined CSS to 74 KiB raw and 12.5 KiB gzip for the on-screen Folio. Beta.7 raised the components limit to 56 KiB raw and 10 KiB gzip for the eight new components and two dial forms, the surfaces limit to 16 KiB raw and 2.5 KiB gzip for the opaque Folio sheet, round circles and flat buttons, and the combined CSS to 92 KiB raw and 15.5 KiB gzip to match. Beta.8 raised the tokens limit to 9 KiB raw and 2.75 KiB gzip for the eight wash pigments, the surfaces limit to 32 KiB raw and 4.5 KiB gzip for the new Day layer and the one-ink Folio (Folio's rules ship twice, once for screen and once for print), the combined CSS to 112 KiB raw and 17.5 KiB gzip, and the unpacked core archive to 740 KiB.
 Source-to-distribution CSS syntax equivalence is checked alongside package QA.
 
 ## Build and release checks

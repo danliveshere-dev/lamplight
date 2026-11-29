@@ -30,15 +30,15 @@ const npmEnvironment = {
 };
 
 const budgets = {
-  tokens: { raw: 8 * 1024, gzip: 2.5 * 1024 },
-  surfaces: { raw: 16 * 1024, gzip: 2.5 * 1024 },
+  tokens: { raw: 9 * 1024, gzip: 2.75 * 1024 },
+  surfaces: { raw: 32 * 1024, gzip: 4.5 * 1024 },
   modes: { raw: 16 * 1024, gzip: 3 * 1024 },
   components: { raw: 56 * 1024, gzip: 10 * 1024 },
-  combined: { raw: 92 * 1024, gzip: 15.5 * 1024 },
+  combined: { raw: 112 * 1024, gzip: 17.5 * 1024 },
   chapterRail: { raw: 8 * 1024, gzip: 3 * 1024 },
   livingLight: { raw: 25 * 1024, gzip: 6 * 1024 },
   react: { raw: 25 * 1024, gzip: 7 * 1024 },
-  coreTarball: { packed: 600 * 1024, unpacked: 700 * 1024 },
+  coreTarball: { packed: 600 * 1024, unpacked: 740 * 1024 },
   reactTarball: { packed: 20 * 1024, unpacked: 60 * 1024 },
 };
 
