@@ -1,8 +1,8 @@
 # Publishing 0.1.0-beta.8
 
-> **Maintainer only. An agent must not run any of these commands.** They push to the public
-> repository, create a tag and a GitHub release, and deploy the public site. Agents prepare the
-> release and stop; the maintainer runs every step below himself.
+> **Only on the maintainer's go for this release.** These commands push to the public repository,
+> create a tag and a GitHub release, and deploy the public site. An agent may run them once the
+> maintainer has said go for beta.8; without that, agents prepare the release and stop.
 
 The candidate is the reviewed `claude/beta8` branch. It is built on `claude/beta7`, so it carries
 every beta.7 change, and it is based on public `main` at the beta.6 publication record. If beta.7 is never published on its own,

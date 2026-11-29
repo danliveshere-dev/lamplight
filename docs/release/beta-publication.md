@@ -1,5 +1,15 @@
 # Beta publication record
 
+## Beta.8
+
+Lamplight **0.1.0-beta.8 was released on 30 November 2026** as a free public community beta. It brings in Day as a full mode of ink and graphite on paper with colour shaded in, makes Folio one ink throughout, and carries every change prepared for beta.7, which was never published on its own.
+
+- [Download the beta](https://github.com/danliveshere-dev/lamplight/releases/tag/v0.1.0-beta.8).
+- [View the released source](https://github.com/danliveshere-dev/lamplight/tree/2ca6b535b11d37cbad66f2e35a4137d66048400f), tagged `v0.1.0-beta.8`.
+- Manifest SHA-256 `eb8ee32bbaf2fec8dd792c270dc817331458edc0be2b354401027202953ba21b`, pinned in the site staging script.
+
+The source passed the hosted checks on its pull request, including Node 22.23.4 and 24, the Node 20 packed-consumer smoke, package QA and audit, Chromium, Firefox and WebKit browser checks, CodeQL, dependency review and the Pages candidate build. Two local builds from the tagged source produced identical archives. The GitHub release files were downloaded and matched `SHA256SUMS`, and the downloaded manifest matched the local build byte for byte. Beta.8 was checked with headless Playwright in Chromium, Firefox and WebKit, not in native Safari. Physical printing, a physical phone and manual assistive technology were not checked. An agent ran the publication on the maintainer's go.
+
 ## Beta.6
 
 Lamplight **0.1.0-beta.6 was released on 28 November 2026** as a free public community beta. It brings Folio to the screen at reading size, keeping print sizing, link addresses and page breaks for print.

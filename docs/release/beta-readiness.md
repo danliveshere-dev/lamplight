@@ -1,6 +1,6 @@
 # Community beta readiness
 
-Status: **0.1.0-beta.8 is prepared for release** and is not yet published. It builds on 0.1.0-beta.7, which is also prepared and not yet published. 0.1.0-beta.6, released on 28 November 2026, remains the current public beta; the [publication record](beta-publication.md) links its exact source, downloads, deployment and passing hosted checks. The maintainer publishes beta.8 himself by following [the beta.8 publication steps](beta-8-publish.md), whether or not beta.7 is published first. The beta is distributed as files through GitHub. It has its own acceptance checks; the stable-production standard remains unchanged.
+Status: **0.1.0-beta.8 is public**, released on 30 November 2026. It includes the 0.1.0-beta.7 changes, which were not published separately. The [publication record](beta-publication.md) links its exact source, downloads, deployment and passing hosted checks. The beta is distributed as files through GitHub. It has its own acceptance checks; the stable-production standard remains unchanged.
 
 ## Beta contract
 
@@ -11,7 +11,7 @@ Status: **0.1.0-beta.8 is prepared for release** and is not yet published. It bu
 - The browser ZIP includes the Field notes landing, an examples guide with Reading, Report and Dashboard compositions and a lean print view, a component reference and a principles guide, plus the full source principles as `principles.md` and AI starter guidance as `ai-starters.md`. It includes the lead line, thread and knot patterns across Night and Day modes and Ledger and Folio surfaces.
 - The builder requires a clean committed checkout and verifies that source state does not change during the build. Rebuild and compare the candidate archives and checksums to verify reproducibility.
 - Run `npm run beta:check` and `npm run beta:build`, then `node scripts/beta/stage-site.mjs` to verify and stage the archives in the showcase. Inspect the resulting files and consumer paths. Record what actually ran and what passed.
-- The maintainer accepted and authorised beta.6 before publication, as with beta.5. He approved the beta.7 scope on 28 November 2026. Beta.8 was prepared from the Day, Night and Folio design work of 29 November 2026. Each publication needs his own acceptance and is run by him, never by an agent.
+- The maintainer accepted and authorised beta.6 before publication, as with beta.5. He approved the beta.7 scope on 28 November 2026. Beta.8 was prepared from the Day, Night and Folio design work of 29 November 2026. Each publication needs his own acceptance. From beta.8 an agent may run the publication once he says go for that release.
 
 ## Known limitations
 
